@@ -50,7 +50,7 @@ function saved(){
 }
 function App(){
   const [book,setBook]=useState(saved),[index,setIndex]=useState(0),[n,shift]=useState(0)
-  const [size,zoom]=useState(23),[error,warn]=useState(''),[filename,source]=useState(book===demo?'Демопесня':'Моя библиотека')
+  const [size,zoom]=useState(15),[error,warn]=useState(''),[filename,source]=useState(book===demo?'Демопесня':'Моя библиотека')
   const [offline,setOffline]=useState(false)
   const [filter,search]=useState('')
   const [catalog,show]=useState(installed)
