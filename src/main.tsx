@@ -1,6 +1,7 @@
 import {useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import {parseBook,meta,transpose,type Line} from './music.ts'
+import {Shapes} from './Diagrams.tsx'
 import './style.css'
 
 const demo=parseBook(`{title: Лунный город}
@@ -28,13 +29,13 @@ function Row({line,n}:{line:Line,n:number}){
     byPos.set(at,labels)
   }
   const words=[...line.text.matchAll(/\S+|\s+/g)]
-  if(!words.length&&!line.marks.length)return <br/>
-  return <div className="row">{words.map(({0:word,index:start})=>{
+  if(!words.length&&!line.marks.length)return <div style={{height:8}}/>
+  return <div className={line.text.trim()?"row lyrics":"row instrumental"}>{words.map(({0:word,index:start})=>{
     const cuts=[start,...line.marks.map(m=>m.at).filter(at=>at>start&&at<start+word.length)]
     return <span className="word" key={start}>{[...new Set(cuts)].map((at,i,arr)=>
-      <span className="chunk" key={at}><b>{byPos.get(at)?.join(' ')}</b>{line.text.slice(at,arr[i+1]??start+word.length)}</span>
+      <span className={word.trim()?'chunk':'chunk pause'} key={at}><b>{byPos.get(at)?.join(' ')}</b>{line.text.slice(at,arr[i+1]??start+word.length)}</span>
     )}</span>
-  })}<span className="chunk"><b>{byPos.get(line.text.length)?.join(' ')}</b></span></div>
+  })}<span className="chunk pause"><b>{byPos.get(line.text.length)?.join(' ')}</b></span></div>
 }
 
 function App(){
@@ -75,6 +76,7 @@ function App(){
       <button aria-label="На полтона выше" disabled={n>=11} onClick={()=>shift(n+1)}>+</button>
       <button style={{marginLeft:'auto'}} disabled={size<=15} onClick={()=>zoom(size-2)}>А−</button>
       <button disabled={size>=35} onClick={()=>zoom(size+2)}>А+</button></nav>
+      <Shapes song={song} n={n}/>
       <section style={{fontSize:size}}>{song.lines.map((line,i)=><Row key={i} line={line} n={n}/>)}</section>
     </article>
     <footer>Файл читается на устройстве. После перезагрузки снова откроется {local?'библиотека':'демопесня'}.</footer>
