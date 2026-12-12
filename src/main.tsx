@@ -130,10 +130,10 @@ function App(){
       <button style={{marginLeft:'auto'}} disabled={size<=15} onClick={()=>zoom(size-2)}>А−</button>
       <button disabled={size>=35} onClick={()=>zoom(size+2)}>А+</button></nav>
       <Share key={index+':'+n+filename} song={song} n={n}/>
-      <Shapes song={song} n={n}/>
+      <Shapes key={filename+':'+index} song={song} n={n}/>
       <section style={{fontSize:size}}>{song.lines.map((line,i)=><Row key={i} line={line} n={n}/>)}</section>
     </article>}
-    {installed?<footer>Личная копия · без отправки песен на сервер</footer>:<footer>Файл читается на устройстве. После перезагрузки снова откроется {local?'библиотека':'демопесня'}.</footer>}
+    {!installed&&<footer>Файл читается на устройстве. После перезагрузки снова откроется {local?'библиотека':'демопесня'}.</footer>}
   </main>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

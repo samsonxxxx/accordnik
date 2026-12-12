@@ -39,7 +39,7 @@ function Card({name}:{name:string}){
 }
 export function Shapes({song,n}:{song:Song,n:number}){
   const names=chordNames(song,n)
-  const [open,set]=useState(true)
+  const [open,set]=useState(false)
   if(!names.length)return null
   return <aside>
     <button className="fold" aria-expanded={open} onClick={()=>set(!open)}>

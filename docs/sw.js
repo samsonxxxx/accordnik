@@ -1,4 +1,4 @@
-const files=["icon-192.png","icon-512.png","manifest.webmanifest","songbook.txt","assets/index-DkHJKSuq.js","assets/index-CS1cF9aa.css","index.html"],version="accordnik-372fb74d65a05167"
+const files=["icon-192.png","icon-512.png","manifest.webmanifest","songbook.txt","assets/index-BQsDSkYU.js","assets/index-CS1cF9aa.css","index.html"],version="accordnik-58539051fffbbf60"
 const url=name=>new URL(name,self.registration.scope).href
 const paths=new Set(files.map(url))
 self.addEventListener('install',event=>event.waitUntil((async()=>{
