@@ -1,6 +1,7 @@
 import {mkdirSync,readFileSync,readdirSync,renameSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {randomUUID} from 'node:crypto'
+import {readable} from './src/sheets.ts'
 
 const check=(condition)=>{if(!condition) throw Error('Некорректная структура библиотеки')}
 const str=v=>typeof v==='string'
@@ -54,6 +55,7 @@ export function library(root){
       return {...s,header}
     })
     const manifest={schemaVersion:1,revision,date:new Date(),songs,groups:data.groups}
+    writeFileSync(join(tmp,'Песенник.html'),readable(data.songs),{flush:true})
     writeFileSync(join(tmp,'library.json'),JSON.stringify(manifest,null,2),{flush:true})
     renameSync(tmp,join(root,'v'+revision))
     return read(revision)

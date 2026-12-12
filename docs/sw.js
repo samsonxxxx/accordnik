@@ -1,4 +1,4 @@
-const files=["icon-192.png","icon-512.png","manifest.webmanifest","assets/index-CGcf9Bip.js","assets/index-BwMws52a.css","index.html"],version="accordnik-d0d28a51db906e67"
+const files=["icon-192.png","icon-512.png","manifest.webmanifest","songbook.txt","assets/index-DkHJKSuq.js","assets/index-CS1cF9aa.css","index.html"],version="accordnik-372fb74d65a05167"
 const url=name=>new URL(name,self.registration.scope).href
 const paths=new Set(files.map(url))
 self.addEventListener('install',event=>event.waitUntil((async()=>{
@@ -15,5 +15,19 @@ self.addEventListener('fetch',event=>{
   const target=new URL(event.request.url)
   target.search=''
   const key=target.href===url('./')?url('index.html'):target.href
+  if(key===url('songbook.txt')){
+    event.respondWith((async()=>{
+      const cache=await caches.open(version)
+      try{
+        const response=await fetch(key,{cache:'no-store',signal:AbortSignal.timeout(6000)})
+        if(response.ok&&(await response.clone().text()).startsWith('{title:')){
+          await cache.put(key,response.clone())
+          return response
+        }
+      }catch{}
+      return await cache.match(key)||Response.error()
+    })())
+    return
+  }
   if(paths.has(key))event.respondWith(caches.open(version).then(async cache=>(await cache.match(key))||fetch(event.request)))
 })

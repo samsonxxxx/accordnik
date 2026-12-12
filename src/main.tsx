@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client'
 import {parseBook,meta,transpose,type Line} from './music.ts'
 import {Shapes,ChordButton} from './Diagrams.tsx'
 import './style.css'
+import {Share} from './Share.tsx'
 
 const demo=parseBook(`{title: Лунный город}
 {artist: Тихий двор}
@@ -53,6 +54,19 @@ function App(){
   const [offline,setOffline]=useState(false)
   const [filter,search]=useState('')
   const [catalog,show]=useState(installed)
+  const [manual,setManual]=useState(installed&&book!==demo)
+  const [pending,setPending]=useState(installed&&!manual)
+  useEffect(()=>{
+    if(!installed||manual)return
+    let active=true
+    fetch('./songbook.txt',{cache:'no-store'}).then(async response=>{
+      const raw=await response.text()
+      if(!response.ok||!raw.startsWith('{title:'))throw Error()
+      if(active){setBook(parseBook(raw));source('Библиотека сайта')}
+    }).catch(()=>{if(active)warn('Библиотека сайта недоступна. Открыта демопесня.')})
+      .finally(()=>{if(active)setPending(false)})
+    return ()=>{active=false}
+  },[manual])
   useEffect(()=>{
     if(installed&&'serviceWorker' in navigator){
       navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready)
@@ -70,7 +84,7 @@ function App(){
       setIndex(Math.max(0,songs.findIndex(s=>s.id===id)));source('Моя библиотека')
     }).catch(()=>{setBook([]);warn('Не удалось загрузить библиотеку')}).finally(()=>loadingState(false))
   },[local])
-  if(loading)return <main>Загрузка…</main>
+  if(loading||pending)return <main>Загрузка…</main>
   if(!book.length)return <main><article><h1>{error||'Библиотека пока пуста'}</h1><a href="/">Перейти в библиотеку</a></article></main>
   const song=book[index],key=meta(song,'key')
   return <main>
@@ -86,7 +100,7 @@ function App(){
         if(installed){
           if(book!==demo&&!confirm('Заменить копию на телефоне? В новом файле песен: '+songs.length))return
           try{localStorage.setItem(cacheKey,raw)}catch{warn('Не удалось запомнить файл. Он доступен до перезагрузки.')}
-          search('');show(true)
+          setManual(true);search('');show(true)
         }
         setBook(songs);setIndex(0);shift(0);source(file.name)
       }catch{warn('Не удалось прочитать песню. Проверьте содержимое файла.')}
@@ -94,7 +108,7 @@ function App(){
     {error&&<p role="alert">{error}</p>}
     {installed&&<div className="connection">{!catalog&&<button onClick={()=>show(true)}>← Все песни</button>} <small>{offline?'Приложение загружено для работы офлайн':'Подготовка офлайн-режима…'}</small></div>}
     {catalog?<article>
-      <small>{book===demo?'Первый запуск':'На этом устройстве · '+book.length}</small>
+      <small>{filename} · {book.length}</small>
       <h1>Мои песни</h1>
       {book===demo?<p>Загрузите файл сборника .txt или .cho с компьютера. Песни останутся в этом браузере. Для установки добавьте сайт на главный экран и откройте его с иконки перед загрузкой.</p>:
         <input className="find" type="search" placeholder="Название, исполнитель или слова" value={filter} onChange={e=>search(e.target.value)}/>}
@@ -104,7 +118,7 @@ function App(){
         return hay.toLowerCase().includes(filter.trim().toLowerCase())?
           <button className="entry" key={i} onClick={()=>{setIndex(i);shift(0);show(false);window.scrollTo(0,0)}}>{title}<small>{artist}</small></button>:null
       })}
-      {book!==demo&&<button onClick={()=>{if(confirm('Удалить копию песен с этого устройства?')){localStorage.removeItem(cacheKey);location.reload()}}}>Удалить локальную копию</button>}
+      {manual&&<button onClick={()=>{if(confirm('Удалить импортированную копию и открыть песни сайта?')){localStorage.removeItem(cacheKey);location.reload()}}}>Вернуться к библиотеке сайта</button>}
     </article>:<article>
       <small>{filename} · {index+1} / {book.length}</small>
       {!installed&&book.length>1&&<select aria-label="Песня" value={index} onChange={e=>{setIndex(+e.target.value);shift(0)}}>
@@ -115,6 +129,7 @@ function App(){
       <button aria-label="На полтона выше" disabled={n>=11} onClick={()=>shift(n+1)}>+</button>
       <button style={{marginLeft:'auto'}} disabled={size<=15} onClick={()=>zoom(size-2)}>А−</button>
       <button disabled={size>=35} onClick={()=>zoom(size+2)}>А+</button></nav>
+      <Share key={index+':'+n+filename} song={song} n={n}/>
       <Shapes song={song} n={n}/>
       <section style={{fontSize:size}}>{song.lines.map((line,i)=><Row key={i} line={line} n={n}/>)}</section>
     </article>}

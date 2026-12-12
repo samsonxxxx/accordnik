@@ -42,3 +42,12 @@ nav{z-index:2}
 .entry small{display:block;font-size:14px;font-weight:400}
 .find{border-radius:12px;background:#f4efe3;margin-bottom:10px}
 .entry:last-of-type{margin-bottom:12px}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 0}
+.proof svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto 12px;box-shadow:0 1px 8px #0002}
+@media print{
+  body:has(.proof) :is(header,footer,.connection,article>:not(.share),.share>button,.tools){display:none}
+  body:has(.proof),body:has(.proof) :is(main,article){margin:0;padding:0;background:white;box-shadow:none;max-width:none}
+  .proof svg{box-shadow:none;margin:auto;max-width:none;max-height:97vh;break-inside:avoid}
+  .proof svg+svg{break-before:page}
+  @page{size:108mm 213mm;margin:3mm}
+}

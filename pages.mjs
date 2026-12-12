@@ -7,6 +7,7 @@ const outputs=bundle.output
 const files=['icon-192.png','icon-512.png','manifest.webmanifest']
 mkdirSync('docs/assets',{recursive:true})
 for(const name of files)copyFileSync('web/'+name,'docs/'+name)
+files.push('songbook.txt')
 for(const entry of outputs){
   const name=entry.fileName
   if(!/^(index\.html|assets\/[\w-]+\.(js|css))$/.test(name))throw Error('Unexpected output '+name)

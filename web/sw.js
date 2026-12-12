@@ -14,5 +14,19 @@ self.addEventListener('fetch',event=>{
   const target=new URL(event.request.url)
   target.search=''
   const key=target.href===url('./')?url('index.html'):target.href
+  if(key===url('songbook.txt')){
+    event.respondWith((async()=>{
+      const cache=await caches.open(version)
+      try{
+        const response=await fetch(key,{cache:'no-store',signal:AbortSignal.timeout(6000)})
+        if(response.ok&&(await response.clone().text()).startsWith('{title:')){
+          await cache.put(key,response.clone())
+          return response
+        }
+      }catch{}
+      return await cache.match(key)||Response.error()
+    })())
+    return
+  }
   if(paths.has(key))event.respondWith(caches.open(version).then(async cache=>(await cache.match(key))||fetch(event.request)))
 })

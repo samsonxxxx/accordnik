@@ -40,7 +40,7 @@ export function diagramName(label:string){
 
 export function shapes(label:string):Shape[]{
   label=diagramName(label)
-  const match=/^([A-GH][b#♭♯]?)(m7b5|maj7b5|6|add9|m7|m|7|maj7|sus2|sus4)?(?:\/([A-GH][b#♭♯]?))?$/.exec(label)
+  const match=/^([A-GH][b#♭♯]?)(dim7|dim|aug|9|m9|m7b5|maj7b5|6|add9|m7|m|7|maj7|sus2|sus4)?(?:\/([A-GH][b#♭♯]?))?$/.exec(label)
   if(!match)return []
   const pitch=(s:string)=>roots.indexOf(s[0]==='H'?'B':s[0])+(/[b♭]/.test(s)?-1:/[#♯]/.test(s)?1:0)
   const root=(pitch(match[1])+12)%12, quality=match[2]||''
@@ -86,6 +86,12 @@ export function shapes(label:string):Shape[]{
   }
   if(quality==='maj7'&&root===5)add('xx3210 xx3210')
   if(quality==='maj7'&&root===0)add('x32000 x32000')
+  const shift=(root+10)%12
+  if(quality==='dim')add('xx0131 xx0131',shift,shift?'xx1242':undefined)
+  if(quality==='dim7')add('xx0101 xx0102',shift,shift?'xx1213':undefined)
+  if(quality==='aug')add('xx0332 xx0231',shift,shift?'xx1342':undefined)
+  if(quality==='9')move(0,'x32333 x21333')
+  if(quality==='m9')move(0,'x3133x x2134x')
   forms[quality]?.forEach((form,i)=>{
     const offset=(root-[4,9,2][i]+12)%12
     add(form,offset,offset?barred[quality][i]:undefined)
