@@ -9,7 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "start": "node server.mjs",
-    "phone": "node phone.mjs"
+    "phone": "node phone.mjs",
+    "pages": "tsc --noEmit && node pages.mjs"
   },
   "dependencies": {
     "react": "^19",

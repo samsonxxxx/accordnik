@@ -38,9 +38,27 @@ function Row({line,n}:{line:Line,n:number}){
   })}<span className="chunk pause"><b>{byPos.get(line.text.length)?.map((name,i)=><ChordButton key={name+i} name={name}/>)}</b></span></div>
 }
 
+const installed=!!document.querySelector('link[rel=manifest]')
+const cacheKey='accordnik.web.book.v1'
+function saved(){
+  if(installed)try{
+    const songs=parseBook(localStorage.getItem(cacheKey)||'')
+    if(songs.length)return songs
+  }catch{}
+  return demo
+}
 function App(){
-  const [book,setBook]=useState(demo),[index,setIndex]=useState(0),[n,shift]=useState(0)
-  const [size,zoom]=useState(23),[error,warn]=useState(''),[filename,source]=useState('Демопесня')
+  const [book,setBook]=useState(saved),[index,setIndex]=useState(0),[n,shift]=useState(0)
+  const [size,zoom]=useState(23),[error,warn]=useState(''),[filename,source]=useState(book===demo?'Демопесня':'Моя библиотека')
+  const [offline,setOffline]=useState(false)
+  const [filter,search]=useState('')
+  const [catalog,show]=useState(installed)
+  useEffect(()=>{
+    if(installed&&'serviceWorker' in navigator){
+      navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready)
+        .then(()=>setOffline(true)).catch(()=>warn('Без сети приложение может не открыться'))
+    }
+  },[])
   const local=location.pathname==='/play'
   const phone=location.port==='4182'
   const [loading,loadingState]=useState(local)
@@ -56,20 +74,40 @@ function App(){
   if(!book.length)return <main><article><h1>{error||'Библиотека пока пуста'}</h1><a href="/">Перейти в библиотеку</a></article></main>
   const song=book[index],key=meta(song,'key')
   return <main>
-    <header>{local&&!phone?<a href="/">← Библиотека</a>:<strong>♫　Аккордник</strong>}<button onClick={()=>document.getElementById('open')?.click()}>Открыть .cho</button></header>
+    <header>{local&&!phone?<a href="/">← Библиотека</a>:<strong>♫　Аккордник</strong>}<button onClick={()=>document.getElementById('open')?.click()}>{installed?'Загрузить песни':'Открыть .cho'}</button></header>
     <input id="open" type="file" hidden accept=".cho,.chopro,.chordpro,.txt" onChange={async e=>{
       const file=e.target.files?.[0]; e.target.value=''
       if(!file)return
       try{
-        const songs=parseBook(await file.text())
+        const raw=await file.text()
+        const songs=parseBook(raw)
         if(!songs.length)throw Error()
-        setBook(songs);setIndex(0);shift(0);source(file.name);warn('')
+        warn('')
+        if(installed){
+          if(book!==demo&&!confirm('Заменить копию на телефоне? В новом файле песен: '+songs.length))return
+          try{localStorage.setItem(cacheKey,raw)}catch{warn('Не удалось запомнить файл. Он доступен до перезагрузки.')}
+          search('');show(true)
+        }
+        setBook(songs);setIndex(0);shift(0);source(file.name)
       }catch{warn('Не удалось прочитать песню. Проверьте содержимое файла.')}
     }}/>
     {error&&<p role="alert">{error}</p>}
-    <article>
+    {installed&&<div className="connection">{!catalog&&<button onClick={()=>show(true)}>← Все песни</button>} <small>{offline?'Приложение загружено для работы офлайн':'Подготовка офлайн-режима…'}</small></div>}
+    {catalog?<article>
+      <small>{book===demo?'Первый запуск':'На этом устройстве · '+book.length}</small>
+      <h1>Мои песни</h1>
+      {book===demo?<p>Загрузите файл сборника .txt или .cho с компьютера. Песни останутся в этом браузере. Для установки добавьте сайт на главный экран и откройте его с иконки перед загрузкой.</p>:
+        <input className="find" type="search" placeholder="Название, исполнитель или слова" value={filter} onChange={e=>search(e.target.value)}/>}
+      {book.map((item,i)=>{
+        const title=meta(item,'title')||'Песня '+(i+1), artist=meta(item,'artist')
+        const hay=[title,artist,...item.lines.map(l=>l.kind==='lyrics'?l.text:'')].join(' ')
+        return hay.toLowerCase().includes(filter.trim().toLowerCase())?
+          <button className="entry" key={i} onClick={()=>{setIndex(i);shift(0);show(false);window.scrollTo(0,0)}}>{title}<small>{artist}</small></button>:null
+      })}
+      {book!==demo&&<button onClick={()=>{if(confirm('Удалить копию песен с этого устройства?')){localStorage.removeItem(cacheKey);location.reload()}}}>Удалить локальную копию</button>}
+    </article>:<article>
       <small>{filename} · {index+1} / {book.length}</small>
-      {book.length>1&&<select aria-label="Песня" value={index} onChange={e=>{setIndex(+e.target.value);shift(0)}}>
+      {!installed&&book.length>1&&<select aria-label="Песня" value={index} onChange={e=>{setIndex(+e.target.value);shift(0)}}>
         {book.map((s,i)=><option key={i} value={i}>{[meta(s,'artist'),meta(s,'title')].filter(Boolean).join(' — ')||'Песня '+(i+1)}</option>)}</select>}
       <h1>{meta(song,'title')||filename}</h1><div>{meta(song,'artist')}</div>
       <nav><button aria-label="На полтона ниже" disabled={n<=-11} onClick={()=>shift(n-1)}>−</button>
@@ -79,8 +117,8 @@ function App(){
       <button disabled={size>=35} onClick={()=>zoom(size+2)}>А+</button></nav>
       <Shapes song={song} n={n}/>
       <section style={{fontSize:size}}>{song.lines.map((line,i)=><Row key={i} line={line} n={n}/>)}</section>
-    </article>
-    <footer>Файл читается на устройстве. После перезагрузки снова откроется {local?'библиотека':'демопесня'}.</footer>
+    </article>}
+    {installed?<footer>Личная копия · без отправки песен на сервер</footer>:<footer>Файл читается на устройстве. После перезагрузки снова откроется {local?'библиотека':'демопесня'}.</footer>}
   </main>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

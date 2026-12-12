@@ -1,0 +1,14 @@
+{
+  "name":"Аккордник",
+  "short_name":"Аккордник",
+  "lang":"ru",
+  "start_url":"./",
+  "scope":"./",
+  "display":"standalone",
+  "theme_color":"#a33c20",
+  "background_color":"#eeeae0",
+  "icons":[
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}
