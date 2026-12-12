@@ -51,3 +51,38 @@ nav{z-index:2}
   .proof svg+svg{break-before:page}
   @page{size:108mm 213mm;margin:3mm}
 }
+body{--accent:#a33c20;--soft:#f2ecdf;--line:#e6dece;--paper:#fffdf6;--muted:#766a5f;--ink:#302a23}
+body[data-theme="1"]{--paper:#1d212b;--bg:#141720;--ink:#f0f3fa;--accent:#a9e77d;--line:#363c49;--soft:#303746;--muted:#b3bdce;color-scheme:dark}
+body[data-theme="2"]{--paper:white;--bg:#f4f7fe;--ink:#112b50;--accent:#2158d2;--line:#d9e3f4;--soft:#eaf1ff;--muted:#54698c}
+body{background:var(--bg,#eeeae0);color:var(--ink)}
+article,nav,.popup,.popup .shape{background:var(--paper);color:var(--ink)}
+body:is([data-theme="1"],[data-theme="2"]) :is(section,h1,strong){font-family:"Segoe UI",sans-serif}
+strong,b,h2,a,.switch button,.entry .summary,summary{color:var(--accent)}
+small,footer{color:var(--muted)}
+button,select,.find,.shape,.entry:hover,.chord:hover,.chord:focus-visible,.chord:has(+.popup:popover-open){background:var(--soft);color:inherit;outline-color:var(--soft)}
+.chord{color:var(--accent)}
+nav,.shape,aside,.popup{border-color:var(--line)}
+.shape svg text{fill:var(--ink)}
+header button,button[aria-pressed=true]:not(.star){color:var(--paper);background:var(--accent)}
+.track,.info,.chips,.pager{display:flex;align-items:center;gap:6px}
+.track,details{border-bottom:1px solid var(--line)}
+.track .entry{border:0;padding:12px 4px;overflow-wrap:anywhere;min-width:0;background:transparent}
+.track:hover{background:var(--soft)}
+.track small{margin-top:3px}
+.star{font-size:23px;background:transparent;color:var(--muted)}
+.star[aria-pressed=true]{color:var(--accent)}
+.chips,.info{flex-wrap:wrap;margin:10px 0}
+.chips button,.info button:not(.star){font-size:14px;padding:9px}
+.chips .exclude{text-decoration:line-through}
+.info,.pager{justify-content:space-between}
+.pager{width:100%}
+details{padding:6px 0 12px}
+details small{display:block;margin-top:8px}
+summary{cursor:pointer;font-weight:600;padding:6px 0}
+.prefs{margin-bottom:14px}
+.prefs h2:first-child{margin-top:0}
+.prefs input{display:block;width:100%;accent-color:var(--accent);margin:12px 0}
+nav button{min-width:34px;padding:10px 7px}
+section{scroll-margin-top:110px}
+@media(max-width:420px){nav{gap:3px}nav button{min-width:32px;padding:10px 5px;font-size:15px}.chips{gap:4px}.chips button{font-size:13px;padding:10px 6px}header button{font-size:14px}}
+@media print{body:has(.proof) .prefs{display:none}}

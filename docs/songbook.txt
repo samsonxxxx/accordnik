@@ -1,5 +1,6 @@
 {title: Дельфины}
 {artist: Мумий Тролль}
+{accordnik: {"rows":[{"id":1,"level":"Хочу","tags":[],"star":false},{"id":2,"level":"Хочу","tags":[],"star":false},{"id":3,"level":"Умею","tags":[],"star":false},{"id":4,"level":"Умею","tags":[],"star":false},{"id":5,"level":"Умею","tags":[],"star":false},{"id":6,"level":"Умею","tags":[],"star":false},{"id":7,"level":"Хочу","tags":[],"star":false},{"id":8,"level":"Хочу","tags":[],"star":false},{"id":9,"level":"Хочу","tags":[],"star":false},{"id":10,"level":"Хочу","tags":[],"star":false},{"id":11,"level":"Хочу","tags":[],"star":false},{"id":12,"level":"Хочу","tags":[],"star":false},{"id":13,"level":"Хочу","tags":[],"star":false},{"id":14,"level":"Хочу","tags":[],"star":false},{"id":15,"level":"Хочу","tags":[],"star":false},{"id":16,"level":"Хочу","tags":[],"star":false},{"id":17,"level":"Хочу","tags":[],"star":false},{"id":18,"level":"Хочу","tags":[],"star":false}],"groups":[]}}
 
 {comment: Вступление ×2}
 [Am] [Asus2] [F] [Fm]
