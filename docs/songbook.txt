@@ -1,6 +1,6 @@
 {title: Дельфины}
 {artist: Мумий Тролль}
-{accordnik: {"rows":[{"id":1,"level":"Хочу","tags":[],"star":true},{"id":2,"level":"Хочу","tags":[],"star":false},{"id":3,"level":"Умею","tags":[],"star":false},{"id":4,"level":"Умею","tags":[],"star":false},{"id":5,"level":"Умею","tags":[],"star":false},{"id":6,"level":"Умею","tags":[],"star":false},{"id":7,"level":"Хочу","tags":[],"star":false},{"id":8,"level":"Хочу","tags":[],"star":false},{"id":9,"level":"Хочу","tags":[],"star":false},{"id":10,"level":"Хочу","tags":[],"star":false},{"id":11,"level":"Хочу","tags":[],"star":false},{"id":12,"level":"Хочу","tags":[],"star":false},{"id":13,"level":"Хочу","tags":[],"star":false},{"id":14,"level":"Хочу","tags":[],"star":false},{"id":15,"level":"Хочу","tags":[],"star":false},{"id":16,"level":"Хочу","tags":[],"star":false},{"id":17,"level":"Хочу","tags":[],"star":false},{"id":18,"level":"Хочу","tags":[],"star":false}],"groups":[]}}
+{accordnik: {"rows":[{"id":1,"level":"Умею","tags":["рок","русский рок","наше радио"],"star":false},{"id":2,"level":"Учу","tags":["рок"],"star":false},{"id":3,"level":"Умею","tags":[],"star":false},{"id":4,"level":"Умею","tags":[],"star":false},{"id":5,"level":"Умею","tags":[],"star":false},{"id":6,"level":"Умею","tags":[],"star":false},{"id":7,"level":"Хочу","tags":[],"star":false},{"id":8,"level":"Учу","tags":[],"star":false},{"id":9,"level":"Хочу","tags":[],"star":false},{"id":10,"level":"Хочу","tags":[],"star":false},{"id":11,"level":"Умею","tags":[],"star":false},{"id":12,"level":"Хочу","tags":[],"star":false},{"id":13,"level":"Хочу","tags":[],"star":false},{"id":14,"level":"Хочу","tags":[],"star":false},{"id":15,"level":"Хочу","tags":[],"star":false},{"id":16,"level":"Хочу","tags":[],"star":false},{"id":17,"level":"Хочу","tags":[],"star":false},{"id":18,"level":"Хочу","tags":[],"star":false},{"id":19,"level":"Умею","tags":[],"star":false},{"id":20,"level":"Умею","tags":[],"star":false},{"id":21,"level":"Умею","tags":[],"star":false},{"id":22,"level":"Умею","tags":[],"star":false},{"id":23,"level":"Умею","tags":[],"star":false},{"id":24,"level":"Умею","tags":[],"star":false},{"id":25,"level":"Умею","tags":[],"star":false},{"id":26,"level":"Умею","tags":[],"star":false},{"id":27,"level":"Умею","tags":[],"star":false},{"id":28,"level":"Умею","tags":[],"star":false},{"id":29,"level":"Умею","tags":[],"star":false},{"id":30,"level":"Умею","tags":[],"star":false},{"id":31,"level":"Умею","tags":[],"star":false},{"id":32,"level":"Умею","tags":[],"star":false}],"groups":[{"name":"концерт","ids":[4,19,5,6,20,21,22,23,24,25,26,29,30,31,28,32]},{"name":"УЧИ!","ids":[2,8]}]}}
 
 {comment: Вступление ×2}
 [Am] [Asus2] [F] [Fm]
@@ -814,3 +814,182 @@ E|---------------|-1---------------|-----------------|-3---------------|
 Не со [Csus9]мно-о-ой ты,
 Не со [Csus9]мно-о-ой ты,
 Не со [Csus9]мной.
+
+{new_song}
+
+{title: Просвистела}
+{artist: ДДТ}
+
+{comment: Краткая схема · без текста}
+{comment: Основной круг}
+[Am] [F] [C] [E]
+
+{new_song}
+
+{title: Луч солнца золотого (Солнце взойдёт)}
+{artist: Муслим Магомаев}
+
+{comment: Краткая схема · без текста}
+{comment: Куплет}
+[C] [Em] [Am] [C]
+[C] [Em] [F] [E]
+[F] [G]
+{comment: Припев · основа}
+[C] [F] [G]
+
+{new_song}
+
+{title: В платье белом}
+{artist: Ляпис Трубецкой}
+
+{comment: Краткая схема · без текста}
+{comment: Вступление и куплет}
+[Dm] [G] [C] [Am]
+{comment: Припев}
+[F] [Fm] [Am]
+[F] [Fm] [C] [G]
+{comment: Вариация}
+[Dm] [F] [G] [Am]
+
+{new_song}
+
+{title: Звезда (Волчий вой)}
+{artist: Кино}
+
+{comment: Краткая схема · без текста}
+{comment: Вступление}
+[Dm] [C] [Dm] [C]
+[F] [C] [F] [C]
+{comment: Куплет}
+[Dm] [C] [F]
+[Gm] [C] [Dm] [C]
+{comment: Припев}
+[F] [C] [Dm]
+
+{new_song}
+
+{title: Выхода нет}
+{artist: Сплин}
+
+{comment: Краткая схема · без текста}
+{comment: Куплет}
+[Em] [C] [G]
+[C] [G] [D]
+{comment: Припев}
+[Em] [C] [G] [D]
+[Em] [C] [G] [D]
+[C] [D]
+
+{new_song}
+
+{title: Комбайнёры}
+{artist: Игорь Растеряев}
+
+{comment: Краткая схема · без текста}
+{comment: Куплет}
+[F#m] [Bm] [C#7] [F#m]
+{comment: Припев · основа}
+[F#m] [Bm] [E] [C#7]
+[F#m] [D] [Bm] [E] [C#]
+{comment: Проигрыш}
+[F#m] [D] [E]
+
+{new_song}
+
+{title: Муравейник}
+{artist: Кино}
+
+{comment: Краткая схема · без текста}
+{comment: Куплет · основа}
+[D] [A]
+[Hm] [G] [A]
+{comment: Припев}
+[G] [A] [D] [Hm]
+{comment: Окончание}
+[G] [A] [D]
+
+{new_song}
+
+{title: Amore Море, Goodbye}
+{artist: Мумий Тролль}
+
+{comment: Краткая схема · без текста}
+{comment: Основной круг}
+[Am] [F] [G] [E]
+{comment: Возврат к тонике}
+[Am] [F] [G] [E] [Am]
+
+{new_song}
+
+{title: Маленький}
+{artist: Дайте танк (!)}
+
+{comment: Краткая схема · без текста}
+{comment: Вступление}
+[F#m] [E]
+{comment: Куплет}
+[F#m] [E] [F#m] [E]
+[Bm] [D] [F#m] [E]
+{comment: Припев}
+[D] [E] [F#m]
+
+{new_song}
+
+{title: Капитал}
+{artist: Ляпис Трубецкой}
+
+{comment: Краткая схема · без текста}
+{comment: Куплет и припев · чередовать}
+[Am] [F] [Dm] [E]
+[Am] [F] [D] [E]
+
+{new_song}
+
+{title: Фиолетово-чёрный}
+{artist: Пикник}
+
+{comment: Краткая схема · без текста}
+{comment: Куплет}
+[Em] [H]
+[Am] [H] [Em]
+{comment: Припев}
+[Em] [Am] [F]
+[Dm] [H]
+{comment: Проигрыш}
+[Em] [H] [Em] [Am] [Dm] [H]
+
+{new_song}
+
+{title: Никто не услышит (Ой-йо)}
+{artist: Чайф}
+
+{comment: Краткая схема · без текста}
+{comment: Куплет}
+[C] [G] [Am] [Fmaj7]
+[C] [G] [Am] [Fmaj7] [G]
+{comment: Припев}
+[C] [G] [Am] [F] [G]
+
+{new_song}
+
+{title: Больной и злой}
+{artist: Найк Борзов}
+
+{comment: Краткая схема · без текста}
+{comment: Основной цикл · две строки}
+[Hm] [A] [D] [G]
+[Hm] [A] [D] [G] [A]
+
+{new_song}
+
+{title: Это всё}
+{artist: ДДТ}
+
+{comment: Краткая схема · без текста}
+{comment: Куплет}
+[G] [D/F#] [Em] [C] [D]
+{comment: Припев}
+[G] [D/F#] [Em] [C]
+[G] [D] [D]
+{comment: Проигрыш · 8 раз}
+[G] [D/F#] [Em] [C] [D]
