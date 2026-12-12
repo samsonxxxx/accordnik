@@ -1,0 +1,71 @@
+import {useState} from 'react'
+import {createRoot} from 'react-dom/client'
+import {parseBook,meta,transpose,type Line} from './music.ts'
+import './style.css'
+
+const demo=parseBook(`{title: Лунный город}
+{artist: Тихий двор}
+{key: Am}
+{comment: Куплет}
+[Am]Снова над [F]городом [C]светит лу[G]на
+[Am]Тёплые [F]окна не [C]спят до ут[G]ра
+[Dm7]Последний трам[E7]вай уво[Am]зит июль
+[F]Я на ходу [E7]тебе подпо[Am]ю
+
+{comment: Припев}
+[F]Пока го[G]рят фона[C/G]ри
+[Dm7]Ты мне е[E7]щё подпо[Am]й`)
+
+function Row({line,n}:{line:Line,n:number}){
+  if(line.kind==='directive'){
+    const section=/^\s*\{(?:comment|c|start_of_chorus|start_of_verse)(?::\s*(.*?))?\}/i.exec(line.raw)
+    return section?<h2>{section[1] || (/chorus/i.test(line.raw)?'Припев':'Куплет')}</h2>:null
+  }
+  const byPos=new Map<number,string[]>()
+  for(const {at,chord} of line.marks){
+    const labels=byPos.get(at)??[]
+    labels.push(transpose(chord,n))
+    byPos.set(at,labels)
+  }
+  const words=[...line.text.matchAll(/\S+|\s+/g)]
+  if(!words.length&&!line.marks.length)return <br/>
+  return <div className="row">{words.map(({0:word,index:start})=>{
+    const cuts=[start,...line.marks.map(m=>m.at).filter(at=>at>start&&at<start+word.length)]
+    return <span className="word" key={start}>{[...new Set(cuts)].map((at,i,arr)=>
+      <span className="chunk" key={at}><b>{byPos.get(at)?.join(' ')}</b>{line.text.slice(at,arr[i+1]??start+word.length)}</span>
+    )}</span>
+  })}<span className="chunk"><b>{byPos.get(line.text.length)?.join(' ')}</b></span></div>
+}
+
+function App(){
+  const [book,setBook]=useState(demo),[index,setIndex]=useState(0),[n,shift]=useState(0)
+  const [size,zoom]=useState(23),[error,warn]=useState(''),[filename,source]=useState('Демопесня')
+  const song=book[index],key=meta(song,'key')
+  return <main>
+    <header><strong>♫　Аккордник</strong><button onClick={()=>document.getElementById('open')?.click()}>Открыть .cho</button></header>
+    <input id="open" type="file" hidden accept=".cho,.chopro,.chordpro,.txt" onChange={async e=>{
+      const file=e.target.files?.[0]; e.target.value=''
+      if(!file)return
+      try{
+        const songs=parseBook(await file.text())
+        if(!songs.length)throw Error()
+        setBook(songs);setIndex(0);shift(0);source(file.name);warn('')
+      }catch{warn('Не удалось прочитать песню. Проверьте содержимое файла.')}
+    }}/>
+    {error&&<p role="alert">{error}</p>}
+    <article>
+      <small>{filename} · {index+1} / {book.length}</small>
+      {book.length>1&&<select aria-label="Песня" value={index} onChange={e=>{setIndex(+e.target.value);shift(0)}}>
+        {book.map((s,i)=><option key={i} value={i}>{meta(s,'title')||'Песня '+(i+1)}</option>)}</select>}
+      <h1>{meta(song,'title')||filename}</h1><div>{meta(song,'artist')}</div>
+      <nav><button aria-label="На полтона ниже" disabled={n<=-11} onClick={()=>shift(n-1)}>−</button>
+      <button title="Вернуть исходную тональность" onClick={()=>shift(0)}>{transpose(key,n)} {n>0?'+':''}{n||(!key?'0':'')}</button>
+      <button aria-label="На полтона выше" disabled={n>=11} onClick={()=>shift(n+1)}>+</button>
+      <button style={{marginLeft:'auto'}} disabled={size<=15} onClick={()=>zoom(size-2)}>А−</button>
+      <button disabled={size>=35} onClick={()=>zoom(size+2)}>А+</button></nav>
+      <section style={{fontSize:size}}>{song.lines.map((line,i)=><Row key={i} line={line} n={n}/>)}</section>
+    </article>
+    <footer>Файл читается на устройстве. После перезагрузки снова откроется демопесня.</footer>
+  </main>
+}
+createRoot(document.getElementById('root')!).render(<App/>)

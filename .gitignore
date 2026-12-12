@@ -1,0 +1,12 @@
+node_modules/
+dist/
+sandbox-git-empty.bak/
+.env*
+*.cho
+*.chopro
+*.chordpro
+library.json
+library/
+backups/
+*.zip
+*.log
