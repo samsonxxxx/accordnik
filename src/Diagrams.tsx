@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useId,useLayoutEffect,useRef,useState} from 'react'
 import {chordNames,shapes,type Shape} from './shapes.ts'
 import type {Song} from './music.ts'
 
@@ -47,4 +47,42 @@ export function Shapes({song,n}:{song:Song,n:number}){
     {open&&<><div className="shapes">{names.map(name=><Card key={name} name={name}/>)}</div>
     <small>0 — открытая струна · × — не играть · 1–4 — пальцы · полоса — баррэ</small></>}
   </aside>
+}
+
+export function ChordButton({name}:{name:string}){
+  const id=useId()
+  const anchor=useRef<HTMLButtonElement>(null)
+  const popup=useRef<HTMLSpanElement>(null)
+  const [open,setOpen]=useState(false)
+  useLayoutEffect(()=>{
+    const box=popup.current,button=anchor.current
+    if(!open||!box||!button)return
+    const place=()=>{
+      const r=button.getBoundingClientRect()
+      const {offsetWidth:w,offsetHeight:h}=box
+      const top=r.top>=h+10?r.top-h-8:r.bottom+8
+      box.style.left=Math.max(8,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+'px'
+      box.style.top=Math.max(8,Math.min(innerHeight-h-8,top))+'px'
+      box.style.visibility='visible'
+    }
+    const close=()=>box.hidePopover()
+    place()
+    window.addEventListener('resize',place)
+    window.addEventListener('scroll',close)
+    return ()=>{
+      box.style.visibility='hidden'
+      window.removeEventListener('resize',place)
+      window.removeEventListener('scroll',close)
+    }
+  },[open])
+  return <>
+    <button className="chord" ref={anchor} popoverTarget={id} aria-label={'Аппликатура '+name} aria-haspopup="dialog">{name}</button>
+    <span id={id} ref={popup} popover="auto" role="dialog" aria-label={'Аккорд '+name}
+      className="popup" onToggle={e=>setOpen(e.currentTarget.matches(':popover-open'))}>
+      {open&&<>
+        <button className="dismiss" popoverTarget={id} popoverTargetAction="hide" aria-label="Закрыть">×</button>
+        <Card name={name}/>
+      </>}
+    </span>
+  </>
 }

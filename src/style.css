@@ -27,3 +27,11 @@ nav{z-index:2}
 .lyrics .pause b:not(:empty){line-height:1.5}
 .lyrics .word:has(.chunk:not(.pause) b:not(:empty)){padding-right:.05em}
 .chunk.pause{padding-top:0!important}
+.chord{font:inherit;color:inherit;padding:0;border:0;min-width:0;border-radius:4px;background:transparent;vertical-align:baseline}
+.chord:hover,.chord:focus-visible,.chord:has(+.popup:popover-open){background:#f5dfba;outline:2px solid #f5dfba}
+.popup+.chord{margin-left:.35em}
+.popup{visibility:hidden;position:fixed;inset:auto;margin:0;padding:0;border:1px solid #dfcaa8;border-radius:16px;box-shadow:0 8px 34px #38260738;width:min(212px,90vw);max-height:95dvh;font:16px/1.4 "Segoe UI",sans-serif;color:#302a23;white-space:normal}
+.popup .shape{border:0;padding:10px 8px 4px}
+.popup .shape svg{max-width:184px}
+.popup .switch button,.popup .dismiss{width:40px;height:40px}
+.dismiss{position:absolute;right:1px;top:1px;padding:0;background:transparent;font-size:22px}

@@ -1,7 +1,7 @@
 import {useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import {parseBook,meta,transpose,type Line} from './music.ts'
-import {Shapes} from './Diagrams.tsx'
+import {Shapes,ChordButton} from './Diagrams.tsx'
 import './style.css'
 
 const demo=parseBook(`{title: Лунный город}
@@ -33,9 +33,9 @@ function Row({line,n}:{line:Line,n:number}){
   return <div className={line.text.trim()?"row lyrics":"row instrumental"}>{words.map(({0:word,index:start})=>{
     const cuts=[start,...line.marks.map(m=>m.at).filter(at=>at>start&&at<start+word.length)]
     return <span className="word" key={start}>{[...new Set(cuts)].map((at,i,arr)=>
-      <span className={word.trim()?'chunk':'chunk pause'} key={at}><b>{byPos.get(at)?.join(' ')}</b>{line.text.slice(at,arr[i+1]??start+word.length)}</span>
+      <span className={word.trim()?'chunk':'chunk pause'} key={at}><b>{byPos.get(at)?.map((name,i)=><ChordButton key={name+i} name={name}/>)}</b>{line.text.slice(at,arr[i+1]??start+word.length)}</span>
     )}</span>
-  })}<span className="chunk pause"><b>{byPos.get(line.text.length)?.join(' ')}</b></span></div>
+  })}<span className="chunk pause"><b>{byPos.get(line.text.length)?.map((name,i)=><ChordButton key={name+i} name={name}/>)}</b></span></div>
 }
 
 function App(){
