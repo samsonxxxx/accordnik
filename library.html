@@ -1,0 +1,291 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Аккордник · Управление</title>
+<style>
+*{box-sizing:border-box}body{--paper:#fffdf7;--bg:#f5f2e9;--ink:#29271f;--accent:#ac4123;--line:#dfdacf;--soft:#efe8d9;--muted:#706957;--font:Georgia;display:grid;grid-template-columns:215px minmax(0,1fr);margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",sans-serif}
+body.dark{--paper:#1d212b;--bg:#141720;--ink:#f0f3fa;--accent:#a9e77d;--line:#363c49;--soft:#303746;--muted:#b3bdce;--font:"Segoe UI"}
+body.blue{--paper:white;--bg:#f4f7fe;--ink:#112b50;--accent:#2158d2;--line:#d9e3f4;--soft:#eaf1ff;--muted:#54698c;--font:"Segoe UI"}
+aside{background:var(--paper);padding:30px 16px 20px;border-right:1px solid var(--line);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow:auto}strong{font: bold 23px var(--font);letter-spacing:-1px}aside strong{padding:0 8px 32px;color:var(--accent)}aside button{text-align:left;margin:2px 0}aside small{padding:12px 10px}aside div{margin-top:auto;padding-top:30px}a{color:var(--accent);text-decoration:none}main{width:100%;max-width:1400px;margin:auto;padding:32px 4%;align-self:start;margin-top:0;min-width:0}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:9px 13px;max-width:100%}button{cursor:pointer;font-weight:600}button:hover{background:var(--soft);border-color:var(--accent)}button:disabled{opacity:.4;cursor:default}input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px}aside button,.flat{border-color:transparent;background:transparent}button.active,.pill{background:var(--soft);color:var(--accent)}.primary,.primary:hover,.yes{background:var(--accent);color:var(--paper);border-color:transparent}.no{color:#9c2939;background:#ffe8e9;text-decoration:line-through}
+h1,h2{font-family:var(--font);margin:0;line-height:1.15}h1{font-size:36px;letter-spacing:-1px}h2{font-size:24px;margin-bottom:15px}small,.muted,label{font-size:13px;color:var(--muted)}.cap{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;font-weight:bold;color:var(--accent);margin-bottom:9px}
+.flex,header,.item{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:24px}.grow{flex:1;min-width:120px}.box{padding:21px;border:1px solid var(--line);border-radius:16px;background:var(--paper);margin-bottom:16px;min-width:0}.chips{gap:6px;margin-top:12px}.chips button,.pill{padding:5px 10px;border-radius:16px;font-size:13px}.columns{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:18px;align-items:start}.sheet{overflow:auto;padding:0}table{width:100%;border-collapse:collapse;text-align:left;min-width:580px}td,th{padding:11px 12px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--muted);font-weight:600}tr:last-child td{border:0}td small{display:block}td button{padding:0;text-align:left}td:first-child{width:34px}td:nth-child(2){width:34%}td button.flat:hover{border-color:transparent;color:var(--accent)}.fav{font-size:23px;color:var(--accent)}.tag{display:inline-block;padding:2px 6px;font-size:12px;border:1px solid var(--line);border-radius:6px;margin:2px;overflow-wrap:anywhere}
+label{display:block;margin-bottom:13px}label :is(input:not([type=checkbox]),select,textarea){display:block;margin-top:5px;width:100%;font-size:15px;color:var(--ink)}textarea{min-height:230px;font:15px/1.7 Consolas,monospace;resize:vertical;width:100%}.item{border-top:1px solid var(--line);padding:10px 0}.item button{padding:5px 9px}.preview{font:21px/1.45 var(--font);overflow-wrap:anywhere}.word,.piece{display:inline-block;vertical-align:bottom}.piece{position:relative;padding-top:1.25em}.piece b{position:absolute;top:0;font:bold .83em "Segoe UI";color:var(--accent)}.songline{margin:12px 0}.preview h2{margin-bottom:4px}.preview small{font-family:"Segoe UI"}.item b,td{overflow-wrap:anywhere}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:10px 20px;background:var(--ink);color:var(--paper);border-radius:12px;z-index:2}
+@media(max-width:1050px){body{grid-template-columns:175px minmax(0,1fr)}main{padding:24px 2%}aside{padding:20px 6px}.columns{grid-template-columns:1fr}}
+@media(max-width:720px){body{display:block}aside{height:auto;position:static;flex-direction:row;flex-wrap:wrap;padding:8px}aside strong{width:100%;padding:6px}aside div,aside small{display:none}aside button{padding:7px}main{padding:15px}h1{font-size:28px}}
+th:nth-child(4),td:nth-child(4){min-width:94px;white-space:nowrap}
+.pill{display:inline-block;white-space:nowrap;overflow-wrap:normal}
+
+#work{grid-template-columns:minmax(310px, .95fr) minmax(360px,1.15fr)}
+#work .box{padding:18px}
+#text{font:17px/1.6 "Segoe UI";min-height:200px}
+#preview .songline{white-space:pre-wrap;line-height:1.5}
+.char,.mark{border:0;background:transparent;border-radius:3px;padding:0;font:inherit;vertical-align:baseline}
+.char:hover,.char:focus-visible,.mark:hover{background:var(--soft);color:var(--accent);outline:1px solid var(--accent)}
+.mark{color:var(--accent);font:bold 16px "Segoe UI";padding:1px 2px}
+.anchor{position:relative;display:inline-block;padding-top:1.25em}
+.accords{position:absolute;display:flex;left:0;top:0;white-space:nowrap;gap:4px}
+dialog{color:var(--ink);background:var(--paper);width:min(440px,95vw);border-radius:18px;border:1px solid var(--line);padding:22px}
+dialog::backdrop{background:#12141c66}
+#pick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:18px 0}
+#pick button{padding:10px 4px}
+#tools{margin-bottom:16px}
+#tools small{flex-basis:100%}
+@media(max-width:1050px){#work{grid-template-columns:1fr}}
+</style>
+<aside><strong>♫ Аккордник</strong><small>УПРАВЛЕНИЕ</small><nav id="nav" style="display:contents"></nav><div><a href="/play" target="_blank" rel="noopener">Режим игры ↗</a><p class="muted">Личная библиотека</p></div></aside>
+<main><div class="cap" id="disk" role="status">Загрузка библиотеки…</div><div id="view"></div></main><div role="status" id="toast" hidden></div>
+<dialog id="exportBox" style="width:min(610px,96vw)" aria-labelledby="exportTitle">
+<div class="flex"><h2 class="grow" id="exportTitle">Экспорт песен</h2><button aria-label="Закрыть" onclick="$('exportBox').close()">×</button></div>
+<b id="source"></b><div id="titles" style="max-height:70px;overflow:auto;overflow-wrap:anywhere"></div>
+<p class="muted">Теги, статусы, избранное и состав подборок остаются в библиотеке.</p>
+<label>Что сделать<select id="fmt" onchange="showExport()">
+<option value="pdf">Распечатать или сохранить в PDF</option>
+<option value="html">Читать в браузере · HTML</option>
+<option value="txt">Получить только слова · TXT</option>
+<option value="cho">Перенести в другой редактор · ChordPro</option>
+</select></label>
+<p id="explain" class="muted"></p>
+<label id="fileLabel">Имя файла<div class="flex"><input class="grow" id="baseName" maxlength="120" oninput="checkName()"><b id="ext"></b></div></label>
+<div class="cap">Предпросмотр</div>
+<iframe title="Содержание экспорта" id="proof" style="width:100%;height:clamp(130px,27vh,320px);border:1px solid var(--line);border-radius:9px;background:white"></iframe>
+<div class="flex" style="justify-content:flex-end;margin-top:12px"><button onclick="$('exportBox').close()">Отмена</button><button class="primary" id="take" onclick="takeExport()"></button></div></dialog>
+<script>
+const states=['Любой','Умею','Учу','Хочу']
+const $=id=>document.getElementById(id),esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let songs=[],groups=[],nextId=1
+const pages=['Библиотека','Редактор','Организация','Настройки'],get=id=>songs.find(s=>s.id===id),unique=a=>[...new Set(a)],tags=()=>unique(songs.flatMap(s=>s.tags)),split=v=>unique(v.split(',').map(x=>x.trim()).filter(Boolean))
+let page=0,draft,dirty=false,choice=new Set(),tf=new Map(),visible=[],timer,activeGroup=0,onlyStars=false
+function msg(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3000)}
+function options(arr,value){return arr.map(x=>'<option '+(x===value?'selected':'')+'>'+esc(x)+'</option>').join('')}
+function groupOptions(){return groups.map((g,j)=>'<option value="'+j+'">'+esc(g.name)+'</option>').join('')}
+function head(actions=''){return '<header><h1>'+pages[page]+'</h1><div class="flex">'+actions+'</div></header>'}
+function go(n,id){
+if(dirty&&!confirm('Перейти в другой раздел и потерять несохранённые изменения?'))return
+dirty=false;page=n;choice.clear();tf.clear();onlyStars=false
+$('nav').innerHTML=pages.map((p,j)=>'<button class="'+(j===n?'active':'')+'" onclick="go('+j+')">'+p+'</button>').join('')
+if(n===1)draft=get(id)||{title:'',artist:'',key:'',tags:[],text:'',level:'Хочу',star:false}
+;[library,editor,organize,settings][n]();window.scrollTo(0,0)
+}
+function library(){
+$('view').innerHTML=head('<button class="primary" onclick="go(1)">＋ Песня</button>')+`
+<div class="box"><div class="flex"><input type="search" id="query" class="grow" placeholder="Песня, исполнитель, текст…" oninput="rows()"><select id="level" onchange="rows()">`+options(states,'Любой')+`</select><select id="group" onchange="rows()"><option value="">Все подборки</option>`+groupOptions()+`</select><button id="stars" onclick="onlyStars=!onlyStars;this.classList.toggle('active');rows()">★ Избранное</button></div>
+<div class="flex chips" id="chips"></div></div><div class="flex" style="margin:15px 0"><b class="grow" id="count"></b><button class="flat" onclick="go(0)">Сбросить</button></div>
+<div class="box" id="bulk" hidden><div class="flex"><b id="chosen"></b><select id="target">`+groupOptions()+`</select><button onclick="addSelected()">В подборку</button><button onclick="addTags()">＋ Тег</button><button onclick="openExport(visible.filter(id=>choice.has(id)).map(get))">Экспорт…</button></div></div>
+<div class="box sheet"><table><thead><tr><th><input type="checkbox" id="all" aria-label="Выбрать все" onchange="choice=new Set(this.checked?visible:[]);rows()"></th><th>Песня / Исполнитель</th><th>Тон.</th><th>Статус</th><th>Теги</th><th>Игра</th><th>★</th></tr></thead><tbody id="body"></tbody></table></div>`;rows()
+}
+function cycle(j){let t=tags()[j];tf.set(t,((tf.get(t)||0)+1)%3);rows()}
+function rows(){
+$('chips').innerHTML=tags().map((t,j)=>'<button class="'+(['','yes','no'][tf.get(t)||0])+'" onclick="cycle('+j+')">'+(tf.get(t)===2?'−':'#')+esc(t)+'</button>').join('')+'<small>Повторный клик исключает тег</small>'
+const q=$('query').value.trim().toLowerCase(),g=groups[$('group').value]
+visible=(g?g.ids:songs.map(s=>s.id)).filter(id=>{let s=get(id);return (!onlyStars||s.star)&&($('level').value==='Любой'||s.level===$('level').value)&&[...tf].every(([t,n])=>!n||s.tags.includes(t)===(n===1))&&[s.title,s.artist,s.text.replace(/\[.*?\]/g,''),...s.tags].join(' ').toLowerCase().includes(q)})
+choice=new Set(visible.filter(id=>choice.has(id)))
+$('body').innerHTML=visible.map(id=>{let s=get(id);return `<tr><td><input type="checkbox" aria-label="Выбрать песню" ${choice.has(id)?'checked':''} onchange="toggle(${id})"></td><td><button class="flat" onclick="go(1,${id})">${esc(s.title)}<small>${esc(s.artist)}</small></button></td><td>${esc(s.key)}</td><td><span class="pill">${esc(s.level)}</span></td><td>${s.tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')}</td><td><a href="/play?id=${id}" title="Играть" aria-label="Играть">▶</a></td><td><button aria-label="Избранное" class="flat fav" onclick="get(${id}).star=!get(${id}).star;rows()">${s.star?'★':'☆'}</button></td></tr>`}).join('')||'<tr><td colspan="7">Нет песен для показа. Нажмите «＋ Песня», чтобы добавить первую, или сбросьте фильтры.</td></tr>'
+$('count').textContent='Песни · '+visible.length+' из '+songs.length
+$('bulk').hidden=!choice.size;$('chosen').textContent='Выбрано '+choice.size;$('all').checked=!!visible.length&&choice.size===visible.length
+}
+function toggle(id){if(!choice.delete(id))choice.add(id);rows()}
+function addSelected(){const g=groups[$('target').value];if(!g)return msg('Сначала создайте подборку');g.ids=unique([...g.ids,...choice]);choice.clear();rows();msg('Подборка обновлена')}
+function addTags(){const a=split(prompt('Теги через запятую')||'');for(const id of choice)get(id).tags=unique([...get(id).tags,...a]);choice.clear();rows()}
+function editor(){
+unpack(draft.text)
+$('view').innerHTML=head('<button onclick="go(0)">← Каталог</button><button onclick="openExport([read()],true)">Экспорт…</button><button class="primary" onclick="save()">Сохранить</button>')+`
+<div class="flex" id="tools"><input hidden type="file" id="file" accept=".cho,.chopro,.chordpro,.txt"><button onclick="$(&#39;file&#39;).click()">Открыть файл…</button><button onclick="pasteSong()">Вставить песню</button><small>Подойдут текст песни или готовый файл .cho от GPT. Сначала проверьте результат, затем сохраните.</small></div><div class="columns" id="work"><div class="box" id="edit"><label>Название<input id="name" value="${esc(draft.title)}"></label>
+<div class="flex"><label class="grow">Исполнитель<input id="artist" value="${esc(draft.artist)}"></label><label style="width:95px">Тональность<input id="key" value="${esc(draft.key)}"></label></div>
+<div class="flex"><label>Статус<select id="state">${options(states.slice(1),draft.level)}</select></label><label class="grow">Теги через запятую<input id="labels" value="${esc(draft.tags.join(', '))}"></label></div>
+<label>Слова песни<textarea id="text" placeholder="Введите или вставьте слова песни">${esc(plain)}</textarea></label>
+<b>Подборки</b>${groups.map((g,j)=>'<label><input type="checkbox" id="g'+j+'" '+(g.ids.includes(draft.id)?'checked':'')+'> '+esc(g.name)+'</label>').join('')}
+${draft.id!=null?'<button onclick="removeSong()">Удалить песню</button>':''}</div>
+<div class="box"><div class="cap">Текст с аккордами</div><p class="muted">Нажмите на букву, чтобы поставить над ней аккорд. Нажмите на сам аккорд, чтобы заменить, сдвинуть или убрать его.</p><div class="preview" id="preview"></div></div></div>
+<dialog id="chooser"><div class="flex"><b class="grow" id="where"></b><button onclick="this.closest('dialog').close()">×</button></div><div id="pick"></div><form class="flex" onsubmit="event.preventDefault();putChord($('custom').value)"><input class="grow" id="custom" maxlength="18" placeholder="Другой аккорд, например F#m7" required><button class="primary">Готово</button></form><div id="adjust" style="margin-top:16px"><button onclick="shiftMark(-1)">← Левее</button> <button onclick="shiftMark(1)">Правее →</button> <button onclick="erase()">Убрать</button></div></dialog>
+<dialog id="paste"><h2>Вставить песню</h2><textarea id="raw" placeholder="Скопируйте сюда текст или результат от GPT"></textarea><p class="muted">Обычный текст переносится как есть. Если аккорды стоят отдельной строкой, их положение нужно проверить вручную.</p><div class="flex"><button onclick="$('paste').close()">Отмена</button><button class="primary" onclick="loadSong($('raw').value)">Применить</button></div></dialog>`
+$('file').onchange=async e=>{const input=e.target,f=input.files[0];if(!f)return;try{const raw=await f.text();if(input.isConnected)loadSong(raw,f.name)}catch{msg('Не удалось открыть файл')}input.value=''}
+$('text').onpaste=e=>{const raw=e.clipboardData.getData('text');if(/(^\s*\{(title|t|artist|key):|\[[A-G][^\]]*\])/im.test(raw)){e.preventDefault();loadSong(raw)}}
+$('edit').oninput=()=>{dirty=true;syncText($('text').value);preview()};preview()
+}
+function read(){return {...draft,title:$('name').value.trim(),artist:$('artist').value.trim(),key:$('key').value.trim(),text:pack(),tags:split($('labels').value),level:$('state').value}}
+
+let plain='',marks=[],selected,spot
+function unpack(text){
+ plain='';marks=[]
+ for(const part of text.split(/(\[[^\]\n]+\]|^\{[^\n]*\}$)/gm)){
+  if(part.startsWith('[')&&part.endsWith(']'))marks.push({at:plain.length,c:part.slice(1,-1)})
+  else if(/^\{.*\}$/.test(part)){marks.push({at:plain.length,section:part});plain+=''}
+  else plain+=part
+ }
+}
+function pack(){
+ let out='',last=0
+ for(const m of marks.slice().sort((a,b)=>a.at-b.at)){
+ out+=plain.slice(last,m.at)+(m.section||'['+m.c+']');last=m.at}
+ return out+plain.slice(last)
+}
+function syncText(v){
+ if(v===plain)return
+ let l=0,r=plain.length,t=v.length
+ while(l<r&&l<t&&plain[l]===v[l])l++
+ while(r>l&&t>l&&plain[r-1]===v[t-1]){r--;t--}
+ if(t===l&&plain.slice(l,r).includes('\n'))marks=marks.filter(m=>m.at<l||m.at>=r)
+ for(const m of marks)if(m.at>=l)m.at=m.at>=r?m.at+t-r:Math.min(m.at,t)
+ plain=v
+}
+function pasteSong(){$('raw').value='';$('paste').showModal()}
+function loadSong(raw,name){
+ if(/^\s*\{new_song\}\s*$/im.test(raw))return alert('Откройте одну песню. Сборники доступны в режиме игры.')
+ const s=parse(raw,name)
+ if(!s.text)return alert('Вставьте текст песни')
+ if((plain||marks.length||dirty)&&!confirm('Заменить содержимое редактора? Песня в библиотеке изменится только после сохранения.'))return
+ if($('paste').open)$('paste').close()
+ draft={...read(),...s,title:s.title||$('name').value,artist:s.artist||$('artist').value,key:s.key||$('key').value,star:draft.star,tags:split($('labels').value),level:$('state').value}
+ editor();dirty=true
+}
+function preview(){
+ const by=new Map()
+ marks.forEach((m,j)=>{if(!by.has(m.at))by.set(m.at,[]);by.get(m.at).push(j)})
+ let html='',pos=0
+ for(const line of plain.split('\n')){
+ let row='',inWord=false
+ for(const letter of [...line,'']){
+ if((!letter||letter===' ')&&inWord){row+='</span>';inWord=false}
+ if(letter&&letter!==' '&&!inWord){row+='<span class="word">';inWord=true}
+ const ids=by.get(pos)||[],ch=ids.filter(j=>marks[j].c)
+ for(const j of ids)if(marks[j].section)row+='<small>'+esc(marks[j].section.slice(1,-1).replace(/^comment:\s*/,''))+'</small>'
+ const char=letter?'<button tabindex="-1" class="char" onclick="openPick('+pos+')">'+esc(letter)+'</button>':''
+ if(ch.length){
+ let width=ch.reduce((n,j)=>n+marks[j].c.length*10+6,0)
+ if(letter&&letter!==' ') {let gap=1;while(gap<10&&plain[pos+gap]&&plain[pos+gap]!=='\n'&&!by.has(pos+gap))gap++;width=Math.max(0,width-(gap-1)*9)}
+ row+='<span class="anchor" style="min-width:'+width+'px"><span class="accords">'+ch.map(j=>'<button class="mark" onclick="openPick('+pos+','+j+')">'+esc(marks[j].c)+'</button>').join('')+'</span>'+(char||'&nbsp;')+'</span>'
+ }else row+=char
+ pos+=letter.length
+ }
+ html+='<div class="songline">'+(row||'<br>')+'</div>';pos++
+ }
+ $('preview').innerHTML='<h2>'+esc($('name').value||'Новая песня')+'</h2><small>'+esc([$('artist').value,$('key').value].filter(Boolean).join(' · '))+'</small>'+(plain||marks.length?html:'<p class="muted">Здесь появится текст песни.</p>')
+}
+function openPick(at,j){
+ spot=at;selected=marks[j]||marks.find(m=>m.c&&m.at===at)
+ $('where').textContent=selected?'Изменить '+selected.c:'Аккорд над «'+plain[at]+'»'
+ $('adjust').hidden=!selected
+ $('custom').value=selected?.c||''
+ $('pick').innerHTML=['C','D','E','F','G','A','B','Am','Dm','Em','Bm','F#m','C#m','Gm','Bb','A7','D7','E7','G7','C7'].map(c=>'<button class="'+(c===selected?.c?'active':'')+'">'+c+'</button>').join('')
+ $('pick').onclick=e=>{if(e.target.tagName==='BUTTON')putChord(e.target.textContent)}
+ $('chooser').showModal()
+}
+function applyMark(){dirty=true;$('chooser').close();preview()}
+function putChord(v){v=v.trim();if(!v||/[\[\]{}]/.test(v))return;if(selected)selected.c=v;else marks.push({at:spot,c:v});applyMark()}
+function erase(){marks.splice(marks.indexOf(selected),1);applyMark()}
+function shiftMark(d){
+ let p=spot+d
+ while(plain[p]===' ')p+=d
+ if(p<0||p>=plain.length||plain[p]==='\n'||marks.some(m=>m.at===p))return alert('В этой позиции аккорд поставить нельзя')
+ selected.at=p;applyMark()
+}
+function save(){const s=read();if(!s.title||!s.text.trim())return msg('Заполните название и текст')
+if(s.id==null){s.id=nextId++;songs.push(s)}else songs[songs.findIndex(x=>x.id===s.id)]=s
+groups.forEach((g,j)=>{if($('g'+j).checked){if(!g.ids.includes(s.id))g.ids.push(s.id)}else g.ids=g.ids.filter(id=>id!==s.id)})
+dirty=false;go(0)}
+function removeSong(){if(!confirm('Убрать песню из библиотеки и всех подборок?'))return;songs=songs.filter(s=>s.id!==draft.id);groups.forEach(g=>g.ids=g.ids.filter(id=>id!==draft.id));dirty=false;go(0)}
+function parse(raw,name=''){
+const s={title:name.replace(/\.(cho|chopro|chordpro|txt)$/i,''),artist:'',key:'',tags:[],level:'Хочу',star:false}
+s.text=raw.replace(/^\uFEFF/,'').split(/\r?\n/).filter(l=>{let m=l.match(/^\s*\{(title|t|artist|key):\s*(.*?)\}\s*$/i);if(!m)return true;s[m[1].toLowerCase()==='t'?'title':m[1].toLowerCase()]=m[2];return false}).join('\n').trim()
+return s}
+function serialize(s){return ['title','artist','key'].filter(k=>s[k]).map(k=>'{'+k+': '+s[k]+'}').join('\n')+'\n\n'+s.text}
+function download(data,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+
+let batch=[],payload=''
+function songName(s){return [s.artist,s.title].filter(Boolean).join(' — ')}
+function openExport(items,editing=false){
+ if(!items.length||items.some(s=>!s.title.trim()||!s.text.trim()))return msg('Перед экспортом заполните название и текст песни')
+ batch=items
+ $('source').textContent=editing?'Текущая песня из редактора'+(dirty?' · с несохранёнными правками':''):'Выбрано в библиотеке · '+items.length
+ $('titles').textContent=items.map(songName).join(' • ')
+ $('baseName').value=(items.length===1?songName(items[0]):'Аккордник — сборник').replace(/[\\/:*?"<>|]/g,'-').slice(0,120)
+ $('fmt').value='pdf';showExport();$('exportBox').showModal()
+}
+function readable(items){
+ const body=items.map(s=>'<article><h1>'+esc(s.title)+'</h1><div>'+esc([s.artist,s.key].filter(Boolean).join(' · '))+'</div>'+s.text.split('\n').map(line=>{
+ if(/^\{.*\}$/.test(line))return '<h3>'+esc(line.slice(1,-1).replace(/^comment:\s*/,''))+'</h3>'
+ return '<p>'+line.split(/(\s+)/).map(word=>/^\s+$/.test(word)?word:'<span>'+word.split(/(?=\[)/).map(part=>{
+ const m=part.match(/^\[([^\]]+)\](.*)$/)
+ return m?'<i><b>'+esc(m[1])+'</b>'+ (esc(m[2])||'&nbsp;')+'</i>':esc(part)
+ }).join('')+'</span>').join('')+'</p>'
+ }).join('')+'</article>').join('')
+ return '<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(items.length===1?songName(items[0]):'Аккордник')+'</title><style>body{margin:20px auto;padding:0 18px;max-width:720px;font:19px/1.4 Georgia,serif}h1{font-size:26px;margin:0}div,h3{font:15px sans-serif;color:#625850}article+article{break-before:page;margin-top:2em}p{white-space:pre-wrap;margin:.6em 0;break-inside:avoid}span,i{display:inline-block;vertical-align:bottom}i{font-style:normal}b{display:block;font:bold 16px Arial;color:#a63c21}</style>'+body+'</html>'
+}
+function showExport(){
+ const f=$('fmt').value,print=f==='pdf',web=print||f==='html'
+ $('explain').textContent={pdf:'Текст с аккордами. В окне печати выберите «Сохранить как PDF» и задайте имя файла.',html:'Автономная страница с аккордами над текстом. Открывается без интернета.',txt:'Название, исполнитель и слова без аккордов.',cho:'Текстовый файл .cho с аккордами в скобках. Для повторного импорта и редактирования.'}[f]
+ $('fileLabel').hidden=print;$('fileLabel').style.display=print?'none':'block'
+ $('ext').textContent='.'+f
+ payload=web?readable(batch):batch.map(s=>f==='cho'?serialize(s):songName(s)+'\n\n'+s.text.replace(/^\{.*\}$/gm,'').replace(/\[[^\]\n]+\]/g,'')).join(f==='cho'?'\n\n{new_song}\n\n':'\n\n—————\n\n')
+ $('proof').srcdoc=web?payload:'<pre style="white-space:pre-wrap;padding:8px">'+esc(payload)+'</pre>'
+ $('take').textContent=print?'Открыть печать…':'Скачать .'+f
+ checkName()
+}
+function checkName(){
+ const n=$('baseName').value.trim()
+ $('take').disabled=$('fmt').value!=='pdf'&&(!n||/[\\/:*?"<>|]/.test(n)||n.endsWith('.'))
+}
+function takeExport(){
+ const f=$('fmt').value
+ if(f==='pdf')return $('proof').contentWindow.print()
+ download(payload,$('baseName').value.trim()+'.'+f)
+ $('exportBox').close()
+}
+
+function organize(){
+const g=groups[activeGroup]
+$('view').innerHTML=head('<button class="primary" onclick="newGroup()">＋ Подборка</button>')+`
+<div class="columns"><div class="box"><h2>Подборки</h2><div class="flex chips">${groups.map((p,j)=>'<button class="'+(j===activeGroup?'active':'')+'" onclick="activeGroup='+j+';organize()">'+esc(p.name)+' · '+p.ids.length+'</button>').join('')}</div>
+${g?`<div class="flex" style="margin:24px 0"><button onclick="newGroup(true)">Переименовать</button><button onclick="deleteGroup()">Удалить</button></div>
+${g.ids.map((id,j)=>'<div class="item"><small>'+(j+1)+'</small><b class="grow">'+esc(get(id).title)+'</b><button title="Выше" '+(!j?'disabled':'')+' onclick="move('+j+',-1)">↑</button><button title="Ниже" '+(j===g.ids.length-1?'disabled':'')+' onclick="move('+j+',1)">↓</button><button title="Убрать из подборки" onclick="groups[activeGroup].ids.splice('+j+',1);organize()">×</button></div>').join('')}
+<div class="flex" style="margin-top:16px"><select id="extra" class="grow">${songs.filter(s=>!g.ids.includes(s.id)).map(s=>'<option value="'+s.id+'">'+esc(s.title+' · '+s.artist)+'</option>').join('')}</select><button onclick="appendSong()">Добавить</button></div>`:'Создайте первую подборку.'}</div>
+<div class="box"><h2>Теги</h2><p class="muted">Новые теги добавляются в редакторе. Нажмите на тег, чтобы переименовать его во всех песнях.</p>${tags().map((t,j)=>'<div class="item"><button class="flat grow" onclick="renameTag('+j+')">#'+esc(t)+'</button><small>'+songs.filter(s=>s.tags.includes(t)).length+'</small></div>').join('')}<h2 style="margin-top:24px">Статусы</h2>${states.slice(1).map(t=>'<div class="item"><span class="grow">'+t+'</span>'+songs.filter(s=>s.level===t).length+'</div>').join('')}</div></div>`}
+function move(j,n){const a=groups[activeGroup].ids;[a[j],a[j+n]]=[a[j+n],a[j]];organize()}
+function appendSong(){if($('extra').value!==''){groups[activeGroup].ids.push(+$('extra').value);organize()}}
+function newGroup(rename=false){const name=prompt('Название подборки',rename?groups[activeGroup].name:'')?.trim();if(!name)return;if(groups.some(g=>g.name===name))return msg('Такая подборка уже есть');if(rename)groups[activeGroup].name=name;else activeGroup=groups.push({name,ids:[]})-1;organize()}
+function deleteGroup(){if(confirm('Удалить подборку? Песни останутся в библиотеке.')){groups.splice(activeGroup,1);activeGroup=0;organize()}}
+function renameTag(j){let t=tags()[j],v=prompt('Новое название тега',t)?.trim();if(!v||v.includes(','))return;for(let s of songs)s.tags=unique(s.tags.map(x=>x===t?v:x));organize()}
+function settings(){$('view').innerHTML=head()+`<div class="box"><h2>Оформление</h2><div class="flex">${['Бумага','Сцена','Индекс'].map((t,j)=>'<button onclick="theme('+j+')">'+t+'</button>').join('')}</div></div><div class="box"><h2>Локальная библиотека</h2><p style="overflow-wrap:anywhere">${esc(folder)}</p><button onclick="snapshot()">Скачать JSON</button><p>Версии на этом компьютере · последние 50</p><div class="flex"><select id="version">${versions.slice(1).map(n=>`<option value="${n}">Версия ${n}</option>`).join("")}</select><button onclick="restoreVersion()" ${versions.length<2?"disabled":""}>Восстановить</button></div><p class="muted">Текущее состояние сохранится в истории. Версии находятся на одном диске. Облако не подключено.</p></div>`}
+function theme(j){document.body.className=['','dark','blue'][j];try{localStorage.setItem('accordnik.theme',j)}catch{}}
+function snapshot(){download(JSON.stringify({songs,groups},null,2),'accordnik-library.json')}
+try{theme(+localStorage.getItem('accordnik.theme')||0)}catch{}
+let revision=0,versions=[],folder='',last='',busy=false,failed=false
+const state=()=>JSON.stringify({songs,groups})
+function status(text){$('disk').textContent=text}
+function adopt(data){
+ revision=data.revision;versions=data.history;folder=data.root
+ songs=data.songs;groups=data.groups;nextId=Math.max(0,...songs.map(s=>s.id))+1
+ last=state();activeGroup=0
+ status('На компьютере · версия '+revision)
+}
+async function request(input){
+ const r=await fetch('/api/library',input?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)}:{})
+ if(!r.ok)throw Error(await r.text())
+ return r.json()
+}
+async function persist(restore){
+ if(busy||!last||failed||(!restore&&last===state()))return
+ busy=true;status('Сохранение…')
+ try{
+   if(restore){adopt(await request({revision,restore}));go(0)}
+   while(last!==state()){
+     const snapshot=state()
+     const data=await request({...JSON.parse(snapshot),revision})
+     revision=data.revision;versions=data.history;last=snapshot
+   }
+   status('Сохранено на ПК · версия '+revision)
+ }catch(e){
+   failed=true
+   status('Не сохранено · '+e.message)
+   const retry=document.createElement('button')
+   retry.textContent='Повторить';retry.onclick=()=>{failed=false;persist(restore)}
+   $('disk').append(retry)
+ }finally{busy=false}
+}
+function restoreVersion(){
+ const v=Number($('version').value)
+ if(!busy&&v&&confirm('Восстановить библиотеку версии '+v+'? Текущая останется в истории.'))persist(v)
+}
+window.addEventListener('beforeunload',e=>{if(dirty||busy||last&&last!==state()){e.preventDefault();e.returnValue=true}})
+for(const name of ['click','change','submit'])document.addEventListener(name,()=>{if(last&&last!==state())persist()})
+request().then(data=>{adopt(data);go(0)}).catch(e=>status('Не удалось открыть библиотеку · '+e.message))
+</script></html>

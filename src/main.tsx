@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import {parseBook,meta,transpose,type Line} from './music.ts'
 import './style.css'
@@ -40,9 +40,21 @@ function Row({line,n}:{line:Line,n:number}){
 function App(){
   const [book,setBook]=useState(demo),[index,setIndex]=useState(0),[n,shift]=useState(0)
   const [size,zoom]=useState(23),[error,warn]=useState(''),[filename,source]=useState('Демопесня')
+  const local=location.pathname==='/play'
+  const [loading,loadingState]=useState(local)
+  useEffect(()=>{
+    if(!local)return
+    fetch('/api/library').then(r=>{if(!r.ok)throw Error();return r.json()}).then(({songs}:{songs:{id:number,title:string,artist:string,key:string,text:string}[]})=>{
+      const id=Number(new URLSearchParams(location.search).get('id'))
+      setBook(songs.map(s=>parseBook(['{title: '+s.title+'}','{artist: '+s.artist+'}','{key: '+s.key+'}',s.text].join('\n'))[0]))
+      setIndex(Math.max(0,songs.findIndex(s=>s.id===id)));source('Моя библиотека')
+    }).catch(()=>{setBook([]);warn('Не удалось загрузить библиотеку')}).finally(()=>loadingState(false))
+  },[local])
+  if(loading)return <main>Загрузка…</main>
+  if(!book.length)return <main><article><h1>{error||'Библиотека пока пуста'}</h1><a href="/">Перейти в библиотеку</a></article></main>
   const song=book[index],key=meta(song,'key')
   return <main>
-    <header><strong>♫　Аккордник</strong><button onClick={()=>document.getElementById('open')?.click()}>Открыть .cho</button></header>
+    <header>{local?<a href="/">← Библиотека</a>:<strong>♫　Аккордник</strong>}<button onClick={()=>document.getElementById('open')?.click()}>Открыть .cho</button></header>
     <input id="open" type="file" hidden accept=".cho,.chopro,.chordpro,.txt" onChange={async e=>{
       const file=e.target.files?.[0]; e.target.value=''
       if(!file)return
@@ -65,7 +77,7 @@ function App(){
       <button disabled={size>=35} onClick={()=>zoom(size+2)}>А+</button></nav>
       <section style={{fontSize:size}}>{song.lines.map((line,i)=><Row key={i} line={line} n={n}/>)}</section>
     </article>
-    <footer>Файл читается на устройстве. После перезагрузки снова откроется демопесня.</footer>
+    <footer>Файл читается на устройстве. После перезагрузки снова откроется {local?'библиотека':'демопесня'}.</footer>
   </main>
 }
 createRoot(document.getElementById('root')!).render(<App/>)
