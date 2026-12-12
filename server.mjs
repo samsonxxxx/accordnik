@@ -1,14 +1,13 @@
 import {execFile} from 'node:child_process'
 import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
-import {join} from 'node:path'
-import {homedir} from 'node:os'
-import {library} from './storage.mjs'
+import {library,root,limit} from './storage.mjs'
+import {publisher,bookHash,siteStatus} from './publication.mjs'
 
 const port=Number(process.env.PORT||4180)
 const host='127.0.0.1:'+port
-const root=process.env.ACCORDNIK_DATA||join(process.env.LOCALAPPDATA||homedir(),'Accordnik','Library')
 const db=library(root)
+const publication=publisher(db)
 const types={js:'text/javascript',css:'text/css',html:'text/html'}
 const server=createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store')
@@ -18,6 +17,26 @@ const server=createServer(async(req,res)=>{
   if(req.headers.host!==host||req.headers.origin&&req.headers.origin!=='http://'+host)return end(403)
   const path=req.url.split('?')[0]
   try{
+    if(path==='/api/publication'){
+      if(req.method!=='POST'||req.headers.origin!=='http://'+host||req.headers['content-type']!=='application/json')return end(403)
+      let body=''
+      for await(const chunk of req){body+=chunk;if(body.length>512)return end(400)}
+      const {action,token}=JSON.parse(body)
+      res.setHeader('Content-Type','application/json; charset=utf-8')
+      try{
+        if(action==='preview'){
+          const {book,...info}=await publication.preview()
+          return end(200,JSON.stringify({...info,hash:bookHash(book)}))
+        }
+        if(action==='status'&&/^[a-f0-9]{64}$/.test(token))
+          return end(200,JSON.stringify({state:await siteStatus(token)}))
+        if(action==='publish'&&/^[a-f0-9]{64}$/.test(token)&&!process.env.ACCORDNIK_DATA)
+          return end(200,JSON.stringify(await publication.publish(token)))
+        return end(400)
+      }catch(e){
+        return end(409,JSON.stringify({error:e.cmd||e.code?'Не удалось выполнить операцию Git. Проверьте подключение и доступ к GitHub. Повторите просмотр.':e.message}))
+      }
+    }
     if(path==='/api/library'){
       res.setHeader('Content-Type','application/json; charset=utf-8')
       let data
@@ -28,7 +47,7 @@ const server=createServer(async(req,res)=>{
         for await(const part of req){body+=part;if(body.length>8_000_000)return end(413,'Превышен размер библиотеки')}
         data=db.save(JSON.parse(body))
       }else return end(403)
-      return end(200,JSON.stringify({...data,root,history:db.history().slice(0,50)}))
+      return end(200,JSON.stringify({...data,root,history:db.history().slice(0,limit)}))
     }
     const file=path==='/'?'library.html':path==='/play'?'dist/index.html':
       /^\/assets\/[\w.-]+\.(js|css)$/.test(path)?'dist'+path:null
@@ -49,6 +68,6 @@ server.on('error',async error=>{
   process.exitCode=1
 })
 server.listen(port,'127.0.0.1',()=>{
-  console.log('http://'+host,root)
+  console.log('Accordnik | node.exe | PID',process.pid,'\nhttp://'+host,root)
   if(process.argv.includes('--open'))open()
 })

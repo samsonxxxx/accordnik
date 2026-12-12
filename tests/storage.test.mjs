@@ -29,3 +29,14 @@ test('Защита от старой версии и разорванных сс
   assert.throws(()=>db.save({...fixture,revision:1,songs:[]}))
   assert.equal(db.read().revision,1)
 })
+
+test('Последние пять состояний, восстановление и защита соседних файлов',()=>{
+  const dir=open(),db=library(dir)
+  let data=fixture
+  for(let i=1;i<=8;i++)data=db.save({...data,songs:[{...song,title:'Песня '+i}]})
+  assert.deepEqual(db.history(),[8,7,6,5,4])
+  assert.throws(()=>db.read(3))
+  assert.equal(db.save({revision:8,restore:4}).songs[0].title,'Песня 4')
+  assert.deepEqual(db.history(),[9,8,7,6,5])
+  assert.equal(db.read(8).songs[0].title,'Песня 8')
+})

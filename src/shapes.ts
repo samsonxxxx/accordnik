@@ -53,6 +53,10 @@ export function shapes(label:string):Shape[]{
     result.push({frets,fingers:fingering||original,base})
   }
   if(match[3]&&(pitch(match[3])-root+24)%12!==0){
+    if(!quality&&(pitch(match[3])-root+24)%12===4){
+      const shift=(root+10)%12
+      add('2x023x 2x013x',shift,shift?'2x134x':undefined)
+    }
     if(!quality&&(pitch(match[3])-root+24)%12===7){
       if(root===0)add('332010 432010')
       add('00222x 11333x',(root-9+12)%12,(root===9?'00123x':'11333x'))

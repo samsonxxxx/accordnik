@@ -50,3 +50,11 @@ for(const [suffix,intervals] of Object.entries({
   })
  })
 }
+test('D/F# и его транспозиции сохраняют терцию в басу',()=>{
+ for(const [i,chord] of 'D/F# Eb/G E/G# F/A F#/A# G/B Ab/C A/C# Bb/D B/D# C/E Db/F'.split(' ').entries()){
+   const [v]=shapes(chord)
+   const notes=v.frets.flatMap((f,j)=>f<0?[]:[(strings[j]+f+24-2-i)%12])
+   assert.equal(notes[0],4)
+   assert.deepEqual(new Set(notes),new Set([0,4,7]))
+ }
+})

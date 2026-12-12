@@ -1,9 +1,7 @@
-import {library} from './storage.mjs'
-import {join} from 'node:path'
+import {library,root} from './storage.mjs'
 import {writeFileSync} from 'node:fs'
-import {homedir} from 'node:os'
-const root=process.env.ACCORDNIK_DATA||join(process.env.LOCALAPPDATA||homedir(),'Accordnik','Library')
-const {songs,groups}=library(root).read()
+import {pathToFileURL} from 'node:url'
+export function publicBook({songs,groups}){
 if(!songs.length)throw Error('Пустая библиотека')
 const catalog=JSON.stringify({
   rows:songs.map(({id,level,tags,star})=>({id,level,tags,star})),
@@ -18,5 +16,12 @@ const book=songs.map((s,i)=>{
   if(!i)header.push('{accordnik: '+catalog+'}')
   return header.concat('',lines).join('\n').trim()
 }).join('\n\n{new_song}\n\n')
-writeFileSync('docs/songbook.txt',book+'\n')
+if(/https?:|@/i.test(book))throw Error('Проверьте ссылки в названиях песен и исполнителей')
+return book+'\n'
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+const {songs,groups}=library(root).read()
+writeFileSync('docs/songbook.txt',publicBook({songs,groups}))
 console.log('Подготовлено для открытого сайта:',songs.length)
+
+}

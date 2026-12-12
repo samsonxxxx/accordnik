@@ -1,7 +1,12 @@
-import {mkdirSync,readFileSync,readdirSync,renameSync,writeFileSync} from 'node:fs'
+import {mkdirSync,readFileSync,readdirSync,renameSync,writeFileSync,rmSync,realpathSync,lstatSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
 import {randomUUID} from 'node:crypto'
 import {readable} from './src/sheets.ts'
+
+export const projectRoot=fileURLToPath(new URL('./library/versions',import.meta.url))
+export const root=process.env.ACCORDNIK_DATA||projectRoot
+export const limit=5
 
 const check=(condition)=>{if(!condition) throw Error('Некорректная структура библиотеки')}
 const str=v=>typeof v==='string'
@@ -24,7 +29,7 @@ export function validate({songs,groups}){
 
 export function library(root){
   mkdirSync(root,{recursive:true})
-  const history=()=>readdirSync(root).filter(n=>/^v[1-9]\d*$/.test(n)).map(n=>Number(n.slice(1))).sort((a,b)=>b-a)
+  const history=()=>readdirSync(root,{withFileTypes:true}).filter(d=>d.isDirectory()&&/^v[1-9]\d*$/.test(d.name)).map(d=>Number(d.name.slice(1))).sort((a,b)=>b-a)
   const read=(revision=history()[0]??0)=>{
     if(revision===0)return {revision,songs:[],groups:[]}
     check(Number.isSafeInteger(revision)&&revision>0)
@@ -43,7 +48,7 @@ export function library(root){
   }
   function save(input){
     const current=history()[0]??0
-    if(current!==input.revision)throw Error('Библиотека изменилась в другом окне. Скачайте свои изменения и обновите страницу.')
+    if(current!==input.revision)throw Error('Библиотека изменилась в другом окне. Скопируйте свои правки и обновите страницу.')
     const data=input.restore===undefined?input:read(input.restore)
     if(input.restore!==undefined)check(input.restore>0)
     validate(data)
@@ -58,7 +63,27 @@ export function library(root){
     writeFileSync(join(tmp,'Песенник.html'),readable(data.songs),{flush:true})
     writeFileSync(join(tmp,'library.json'),JSON.stringify(manifest,null,2),{flush:true})
     renameSync(tmp,join(root,'v'+revision))
-    return read(revision)
+    const saved=read(revision)
+    try{
+      if(root===projectRoot)refreshBook()
+      for(const old of history().slice(limit)){
+        const folder=join(root,'v'+old)
+        check(realpathSync(folder)===join(realpathSync(root),'v'+old))
+        check(!lstatSync(join(folder,'songs')).isSymbolicLink())
+        const expected=new Set(read(old).songs.map(s=>s.id+'.cho'))
+        check(readdirSync(folder).every(f=>['library.json','songs','Песенник.html'].includes(f)))
+        check(readdirSync(join(folder,'songs')).every(f=>expected.has(f)))
+        rmSync(folder,{recursive:true})
+      }
+    }catch(e){console.error('Версия сохранена. Проверьте обновление песенника и истории.',e)}
+    return saved
   }
-  return {read,save,history}
+  function refreshBook(){
+    check(root===projectRoot)
+    const target=join(root,'..','Песенник.html')
+    const tmp=target+'.'+randomUUID()
+    writeFileSync(tmp,readable(read().songs),{flush:true})
+    renameSync(tmp,target)
+  }
+  return {read,save,history,refreshBook}
 }
