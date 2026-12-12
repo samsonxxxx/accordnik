@@ -34,3 +34,18 @@ test('Схемы следуют за тональностью',()=>{
  assert.equal(shapes('F#m')[0].frets.join(''),'244222')
  assert.deepEqual(shapes('N.C.'),[])
 })
+for(const [suffix,intervals] of Object.entries({
+  'm7-5':[0,3,6,10],'+7':[0,4,7,11],'+7/5-':[0,4,6,11],
+  '6':[0,4,7,9],sus9:[0,2,4,7]
+})){
+ test('Дополнительные схемы '+suffix,()=>{
+  'C C# D Eb E F F# G Ab A Bb B'.split(' ').forEach((root,i)=>{
+    const variants=shapes(root+suffix)
+    assert.ok(variants.length)
+    for(const v of variants){
+      const actual=v.frets.flatMap((f,j)=>f<0?[]:[(strings[j]+f-i+12)%12])
+      assert.deepEqual(new Set(actual),new Set(intervals),root+suffix+' '+v.frets)
+    }
+  })
+ })
+}

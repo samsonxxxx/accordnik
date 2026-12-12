@@ -1,5 +1,5 @@
 import {useId,useLayoutEffect,useRef,useState} from 'react'
-import {chordNames,shapes,type Shape} from './shapes.ts'
+import {diagramName,chordNames,shapes,type Shape} from './shapes.ts'
 import type {Song} from './music.ts'
 
 function Diagram({shape}:{shape:Shape}){
@@ -28,6 +28,7 @@ function Card({name}:{name:string}){
   const [pos,set]=useState(0)
   return <div className="shape">
     <strong>{name}</strong>
+    {diagramName(name)!==name&&<small>как {diagramName(name)}</small>}
     {variants.length?<><Diagram shape={variants[pos]}/>
     <div className="switch">
       <button aria-label={'Предыдущая аппликатура '+name} disabled={variants.length<2} onClick={()=>set((pos+variants.length-1)%variants.length)}>‹</button>

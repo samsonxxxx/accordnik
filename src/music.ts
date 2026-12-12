@@ -10,7 +10,7 @@ const flat = 'C Db D Eb E F Gb G Ab A Bb B'.split(' ')
 export function transpose(chord:string, steps:number):string {
   if (!Number.isSafeInteger(steps)) throw Error('Требуется целое число полутонов')
   if (!(steps%12)) return chord
-  const match = /^([A-GH][#b♯♭]?)([^/\s]*?)(?:\/([A-GH][#b♯♭]?))?$/.exec(chord)
+  const match = /^([A-GH][#b♯♭]?)([^/\s]*?(?:\/5-)?)(?:\/([A-GH][#b♯♭]?))?$/.exec(chord)
   if (!match) return chord
   const [,root,quality,bass] = match
   function shift(note:string){

@@ -42,6 +42,7 @@ function App(){
   const [book,setBook]=useState(demo),[index,setIndex]=useState(0),[n,shift]=useState(0)
   const [size,zoom]=useState(23),[error,warn]=useState(''),[filename,source]=useState('Демопесня')
   const local=location.pathname==='/play'
+  const phone=location.port==='4182'
   const [loading,loadingState]=useState(local)
   useEffect(()=>{
     if(!local)return
@@ -55,7 +56,7 @@ function App(){
   if(!book.length)return <main><article><h1>{error||'Библиотека пока пуста'}</h1><a href="/">Перейти в библиотеку</a></article></main>
   const song=book[index],key=meta(song,'key')
   return <main>
-    <header>{local?<a href="/">← Библиотека</a>:<strong>♫　Аккордник</strong>}<button onClick={()=>document.getElementById('open')?.click()}>Открыть .cho</button></header>
+    <header>{local&&!phone?<a href="/">← Библиотека</a>:<strong>♫　Аккордник</strong>}<button onClick={()=>document.getElementById('open')?.click()}>Открыть .cho</button></header>
     <input id="open" type="file" hidden accept=".cho,.chopro,.chordpro,.txt" onChange={async e=>{
       const file=e.target.files?.[0]; e.target.value=''
       if(!file)return
@@ -69,7 +70,7 @@ function App(){
     <article>
       <small>{filename} · {index+1} / {book.length}</small>
       {book.length>1&&<select aria-label="Песня" value={index} onChange={e=>{setIndex(+e.target.value);shift(0)}}>
-        {book.map((s,i)=><option key={i} value={i}>{meta(s,'title')||'Песня '+(i+1)}</option>)}</select>}
+        {book.map((s,i)=><option key={i} value={i}>{[meta(s,'artist'),meta(s,'title')].filter(Boolean).join(' — ')||'Песня '+(i+1)}</option>)}</select>}
       <h1>{meta(song,'title')||filename}</h1><div>{meta(song,'artist')}</div>
       <nav><button aria-label="На полтона ниже" disabled={n<=-11} onClick={()=>shift(n-1)}>−</button>
       <button title="Вернуть исходную тональность" onClick={()=>shift(0)}>{transpose(key,n)} {n>0?'+':''}{n||(!key?'0':'')}</button>

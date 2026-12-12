@@ -32,8 +32,15 @@ const extras:Record<string,string[]>={
 }
 export type Shape={frets:number[],fingers:string,base:number}
 const roots='C C# D D# E F F# G G# A A# B'.split(' ')
+// Older Russian songbooks sometimes put the alteration after the interval.
+export function diagramName(label:string){
+  return label.replace(/m7-5$/,'m7b5').replace(/\+7\/5-$/,'maj7b5')
+    .replace(/\+7$/,'maj7').replace(/sus9$/,'add9')
+}
+
 export function shapes(label:string):Shape[]{
-  const match=/^([A-GH][b#♭♯]?)(m7|m|7|maj7|sus2|sus4)?(?:\/([A-GH][b#♭♯]?))?$/.exec(label)
+  label=diagramName(label)
+  const match=/^([A-GH][b#♭♯]?)(m7b5|maj7b5|6|add9|m7|m|7|maj7|sus2|sus4)?(?:\/([A-GH][b#♭♯]?))?$/.exec(label)
   if(!match)return []
   const pitch=(s:string)=>roots.indexOf(s[0]==='H'?'B':s[0])+(/[b♭]/.test(s)?-1:/[#♯]/.test(s)?1:0)
   const root=(pitch(match[1])+12)%12, quality=match[2]||''
@@ -53,7 +60,33 @@ export function shapes(label:string):Shape[]{
     return result
   }
   for(const pair of extras[roots[root]+quality]||[])add(pair)
-  forms[quality].forEach((form,i)=>{
+  // Transpose closed shapes from their reference root, keeping the lowest playable position.
+  function move(from:number,pair:string){
+    const offset=(root-from+12)%12
+    add(pair,offset)
+  }
+  if(quality==='m7b5'){
+    move(6,'2x221x 2x341x')
+    move(11,'x2323x x1324x')
+  }
+  if(quality==='maj7b5'){
+    const shift=(root-5+12)%12
+    add('xx3200 xx2100',shift,shift?'xx4311':undefined)
+    move(6,'2x331x 2x341x')
+  }
+  if(quality==='6'){
+    if(root===7)add('320000 320000')
+    move(7,'3x243x 2x143x')
+    move(0,'x32213 x32214')
+  }
+  if(quality==='add9'){
+    if(root===0)add('x32033 x21034')
+    const shift=(root+12)%12
+    add('x3203x x2103x',shift,shift?'x3214x':undefined)
+  }
+  if(quality==='maj7'&&root===5)add('xx3210 xx3210')
+  if(quality==='maj7'&&root===0)add('x32000 x32000')
+  forms[quality]?.forEach((form,i)=>{
     const offset=(root-[4,9,2][i]+12)%12
     add(form,offset,offset?barred[quality][i]:undefined)
   })

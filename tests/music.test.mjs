@@ -30,3 +30,6 @@ test('Директивы, вступление, BOM и переносы Windows'
   const text='{custom: текст}\n[Dm7][G]\n\n[Am]Слова'
   assert.equal(exportBook(parseBook('\uFEFF'+text.replaceAll('\n','\r\n'))),text)
 })
+test('Альтерация квинты сохраняется при переносе',()=>{
+  assert.equal(transpose('F+7/5-',2),'G+7/5-')
+})
