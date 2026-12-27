@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Аккордник · Проверка синхронизации</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f4ec;color:#282721;margin:0;font:16px/1.5 system-ui}
+main{max-width:510px;margin:5vh auto;padding:20px}small{font-weight:700;color:#883620;letter-spacing:.09em}
+h1{font: bold 32px/1.1 Georgia}section{background:white;padding:20px;border-radius:18px;margin:18px 0}
+button,input,select{font:inherit;padding:12px;width:100%;border:1px solid #c9c5bc;border-radius:10px;background:white;color:inherit;margin:6px 0}
+button{cursor:pointer;font-weight:600}button.primary{background:#913922;color:white;border:none}
+button:disabled{opacity:.55}p{margin:8px 0}#message{overflow-wrap:anywhere}#mode{color:#08644b}
+</style>
+<main>
+<small>МОЙ АККОРДНИК · P1</small>
+<h1>Проверка синхронизации</h1>
+<p>Одна тестовая песня. Рабочая библиотека не подключена.</p>
+<section>
+<label>Google OAuth Client ID<input id="client" autocomplete="off" placeholder="…apps.googleusercontent.com"></label>
+<button id="login" class="primary">Войти через Google</button>
+<button id="local">Демо в двух вкладках</button>
+</section>
+<b id="mode">Выберите режим</b>
+<section id="panel" hidden>
+<button id="create" hidden>Создать тестовую библиотеку</button>
+<div id="song" hidden>
+<strong>Тест синхронизации</strong>
+<p id="version"></p>
+<label>Статус освоения<select id="level"><option>Хочу</option><option>Учу</option><option>Умею</option></select></label>
+<button class="primary" id="save">Сохранить и проверить</button>
+</div>
+<button id="load">Загрузить свежую версию</button>
+<button id="exit">Отключиться</button>
+</section>
+<p id="message" role="status"></p>
+</main>
+<script type="module" src="./ui.js"></script></html>
