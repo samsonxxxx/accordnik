@@ -1,4 +1,6 @@
-import {useState,useEffect} from 'react'
+import {useDrive} from './Drive.tsx'
+import {catalogBook} from './cloud.js'
+import {useState,useEffect,useMemo} from 'react'
 import {createRoot} from 'react-dom/client'
 import {parseBook,meta,transpose,type Line} from './music.ts'
 import {Shapes,ChordButton} from './Diagrams.tsx'
@@ -50,9 +52,13 @@ function saved(){
   return demo
 }
 function App(){
-  const [book,setBook]=useState(saved),[index,setIndex]=useState(0),[n,shift]=useState(0)
+  const drive=useDrive(installed)
+  const owner=drive.record
+  const [guest,setBook]=useState(saved),[index,setIndex]=useState(0),[n,shift]=useState(0)
+  const book=useMemo<typeof guest>(()=>owner?catalogBook(owner.data):guest,[owner,guest])
   const {appearance,size,zoom}=useAppearance()
-  const [error,warn]=useState(''),[filename,source]=useState(book===demo?'Демопесня':'Моя библиотека')
+  const [error,warn]=useState(''),[label,source]=useState(book===demo?'Демопесня':'Моя библиотека')
+  const filename=owner?'Google Диск':label
   const [offline,setOffline]=useState('Проверка офлайн-копии…')
   const [online,network]=useState(navigator.onLine)
   useEffect(()=>{
@@ -65,11 +71,11 @@ function App(){
   function choose(i:number){
     setIndex(i);shift(0);show(false);window.scrollTo(0,0)
   }
-  const library=useLibrary(book,index,choose)
+  const library=useLibrary(book,index,choose,drive.editor)
   const [manual,setManual]=useState(installed&&book!==demo)
   const [pending,setPending]=useState(installed&&!manual)
   useEffect(()=>{
-    if(!installed||manual)return
+    if(!installed||manual||owner||drive.loading)return
     let active=true
     fetch('./songbook.txt',{cache:'no-store'}).then(async response=>{
       const raw=await response.text()
@@ -78,7 +84,7 @@ function App(){
     }).catch(()=>{if(active)warn('Библиотека сайта недоступна. Открыта демопесня.')})
       .finally(()=>{if(active)setPending(false)})
     return ()=>{active=false}
-  },[manual])
+  },[manual,!!owner,drive.loading])
   useEffect(()=>{
     if(!installed)return
     let active=true
@@ -103,15 +109,16 @@ function App(){
       setIndex(Math.max(0,songs.findIndex(s=>s.id===id)));source('Моя библиотека')
     }).catch(()=>{setBook([]);warn('Не удалось загрузить библиотеку')}).finally(()=>loadingState(false))
   },[local])
-  if(loading||pending)return <main>Загрузка…</main>
+  if(loading||drive.loading||(!owner&&pending))return <main>Загрузка…</main>
   if(!book.length)return <main><article><h1>{error||'Библиотека пока пуста'}</h1><a href="/">Перейти в библиотеку</a></article></main>
-  const song=book[index],key=meta(song,'key')
+  const song=book[index]??book[0],key=meta(song,'key')
   return <main>
     <header>{local&&!phone?<a href="/">← Библиотека</a>:<strong>♫　Аккордник</strong>}<button aria-label="Настройки" aria-expanded={settings} onClick={()=>prefs(!settings)}>{settings?'Закрыть':'⚙ Настройки'}</button></header>
     {settings&&<article className="prefs">{appearance}
       <h2>Библиотека</h2><p>{filename} · {book.length}</p>
-      {installed&&<p><small>{manual?'Выбран файл с устройства.':'При запуске проверяется обновление библиотеки сайта.'} Изменения избранного сохраняются на этом устройстве.</small></p>}
-      <button onClick={()=>document.getElementById('open')?.click()}>Открыть файл с устройства</button>
+      {drive.leave}
+      {installed&&!owner&&<p><small>{manual?'Выбран файл с устройства.':'При запуске проверяется обновление библиотеки сайта.'} Изменения избранного сохраняются на этом устройстве.</small></p>}
+      {!owner&&<button onClick={()=>document.getElementById('open')?.click()}>Открыть файл с устройства</button>}
     </article>}
     <input id="open" type="file" hidden accept=".cho,.chopro,.chordpro,.txt" onChange={async e=>{
       const file=e.target.files?.[0]; e.target.value=''
@@ -129,13 +136,14 @@ function App(){
         setBook(songs);setIndex(0);shift(0);source(file.name);prefs(false)
       }catch{warn('Не удалось прочитать песню. Проверьте содержимое файла.')}
     }}/>
-    {error&&<p role="alert">{error}</p>}
-    {installed&&<div className="connection">{!catalog&&<button onClick={()=>show(true)}>← Песни</button>} <small>{!online?'Без сети · ':''}{offline}</small></div>}
+    {error&&!owner&&<p role="alert">{error}</p>}
+    {installed&&<div className="connection">{!catalog&&<button onClick={()=>show(true)}>← Песни</button>} <small>{!online?'Без сети · ':''}{owner?'Моя библиотека':offline}</small></div>}
+    {installed&&(catalog||owner)&&drive.controls}
     {catalog?<article>
       <small>{filename} · {book.length}</small>
       <h1>Мои песни</h1>
       {library.list}
-      {manual&&<button onClick={()=>{if(confirm('Удалить импортированную копию и открыть песни сайта?')){localStorage.removeItem(cacheKey);location.reload()}}}>Вернуться к библиотеке сайта</button>}
+      {manual&&!owner&&<button onClick={()=>{if(confirm('Удалить импортированную копию и открыть песни сайта?')){localStorage.removeItem(cacheKey);location.reload()}}}>Вернуться к библиотеке сайта</button>}
     </article>:<article>
       <small>{filename} · {index+1} / {book.length}</small>
       {!installed&&book.length>1&&<select aria-label="Песня" value={index} onChange={e=>{setIndex(+e.target.value);shift(0)}}>

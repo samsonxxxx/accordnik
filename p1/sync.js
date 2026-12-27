@@ -6,11 +6,13 @@ export function book(revision=1, level=levels[0]) {
     throw Error('Некорректная версия или статус')
   return {test:marker,revision,songs:[{id:1,title:'Тест синхронизации',level}]}
 }
-function validate(data) {
-  const expected = book(data.revision,data.songs?.[0]?.level)
-  if (JSON.stringify(expected)!==JSON.stringify(data))
+export function validate(data) {
+  const song=data?.songs?.[0]
+  if(data?.test!==marker || Object.keys(data).length!==3 || !Number.isSafeInteger(data.revision) ||
+     !Array.isArray(data.songs) || data.songs.length!==1 || song?.id!==1 ||
+     song.title!=='Тест синхронизации' || Object.keys(song).length!==3 || !levels.includes(song.level))
     throw Error('Структура отличается от тестовой. Запись заблокирована.')
-  return data
+  return book(data.revision,song.level)
 }
 export async function save(store, base, level) {
   const current = await store.read()
@@ -23,17 +25,38 @@ export async function save(store, base, level) {
     throw Error('Запись не подтверждена. Загрузите данные повторно.')
   return check
 }
-export function demo(storage) {
-  return {
-    read() {
-      const data = storage.getItem(marker)
-      return data ? {id:marker,data:validate(JSON.parse(data))} : null
-    },
-    create() { if (!this.read()) storage.setItem(marker,JSON.stringify(book())) },
-    write(id,data) { storage.setItem(marker,JSON.stringify(validate(data))) }
+export async function synchronize(local,base,cloud,choose) {
+  const previous=base.sync
+  const current=await local.read()
+  if(JSON.stringify(current)!==JSON.stringify(base))
+    throw Error('Изменения в другой вкладке. Обновите страницу.')
+  let remote=await cloud.read()
+  if(previous && previous.id!==remote?.id)
+    throw Error('Связанный файл не найден. Проверьте аккаунт Google.')
+  if(!remote) {
+    if(!choose('create')) return null
+    await cloud.create(base.data)
+    remote=await cloud.read()
+    if(!remote) throw Error('Файл ещё не виден на Диске. Повторите синхронизацию позже.')
   }
+  const level=base.data.songs[0].level
+  const other=remote.data.songs[0].level
+  if(level!==other) {
+    const changedHere=previous?level!==previous.data.songs[0].level:base.data.revision>1
+    const changedThere=!previous || JSON.stringify(previous.data)!==JSON.stringify(remote.data)
+    if(changedHere && changedThere) {
+      if(!choose('pull',other,level)) return null
+    } else if(changedHere) {
+      remote=await save(cloud,remote,level)
+    }
+  }
+  return local.acknowledge(base,remote)
 }
 export function drive(token, request=fetch) {
+  return fileStore(token, {name,marker,validate,initial:book}, request)
+}
+
+export function fileStore(token, {name,marker,validate,initial}, request=fetch) {
   const url = 'https://www.googleapis.com/drive/v3/files'
   const upload = 'https://www.googleapis.com/upload/drive/v3/files'
   async function api(path,method='GET',body,type) {
@@ -53,15 +76,15 @@ export function drive(token, request=fetch) {
       const f=list.files[0]
       if(!f) return null
       if(f.name!==name || f.shared!==false || !f.ownedByMe || f.mimeType!=='application/json')
-        throw Error('Нужен личный тестовый файл без общего доступа.')
+        throw Error('Нужен личный файл библиотеки без общего доступа.')
       const data=validate(await api(url+'/'+encodeURIComponent(f.id)+'?alt=media'))
       return {id:f.id,data}
     },
-    async create() {
+    async create(data=initial()) {
       if(await this.read()) return
       const meta={name,mimeType:'application/json',appProperties:{test:marker}}
       const boundary='accordnik_p1'
-      const parts=[meta,book()].map(x=>'--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(x)+'\r\n')
+      const parts=[meta,validate(data)].map(x=>'--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(x)+'\r\n')
       await api(upload+'?uploadType=multipart','POST',parts.join('')+'--'+boundary+'--\r\n','multipart/related; boundary='+boundary)
     },
     async write(id,data) {

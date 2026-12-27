@@ -71,6 +71,10 @@ header button,button[aria-pressed=true]:not(.star){color:var(--paper);background
 .track small{margin-top:3px}
 .star{font-size:23px;background:transparent;color:var(--muted)}
 .star[aria-pressed=true]{color:var(--accent)}
+.drive{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.drive button{color:var(--paper);background:var(--accent)}
+.statusEdit{font-size:14px;margin:0;flex-shrink:0;padding:9px 4px}
+.track span.star,.info span.star{min-width:26px;text-align:center}
 .chips,.info{flex-wrap:wrap;margin:10px 0}
 .chips button,.info button:not(.star){font-size:14px;padding:9px}
 .chips .exclude{text-decoration:line-through}

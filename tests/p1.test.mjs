@@ -1,6 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {drive,book,save} from '../p1/sync.js'
+import {drive,book,save,validate,synchronize} from '../p1/sync.js'
+
+test('P1 · перенос JSON допускает другой порядок полей, но только тестовую песню',()=>{
+  const original=book(5,'Учу')
+  const {test,songs,revision}=original
+  assert.deepEqual(validate({songs,revision,test}),original)
+  for(const data of [null,{}, {...original,revision:0},{...original,groups:[]},
+    {...original,songs:[{...songs[0],level:'Другое'}]}, {...original,songs:[]}]){
+    assert.throws(()=>validate(data))
+  }
+})
 
 function fakeDrive(){
   const state={files:[],writes:0}
@@ -62,4 +72,27 @@ test('P1 · запись проверяется чтением, ошибки в�
   await assert.rejects(save(pc,await pc.read(),'Учу'),/не подтверждена/)
   await assert.rejects(drive('dummy',async()=>new Response(null,{status:401})).read(),/Войдите/)
   await assert.rejects(drive('dummy',async()=>{throw TypeError('offline')}).read(),/offline/)
+})
+
+test('P1 · привязка к одному файлу, загрузка, отправка и смена аккаунта',async()=>{
+  const state=fakeDrive(),cloud=drive('dummy',state.request)
+  let base={id:'local',data:book(2,'Учу')}
+  const local={read:()=>base,acknowledge:(_,sync)=>{base={...base,data:sync.data,sync}}}
+  const exchange=()=>synchronize(local,base,cloud,action=>action==='create')
+  await exchange()
+  assert.equal(state.data.songs[0].level,'Учу')
+  await save(cloud,await cloud.read(),'Умею')
+  await exchange()
+  assert.equal(base.data.songs[0].level,'Умею')
+  base.data=book(4,'Хочу')
+  await exchange()
+  assert.equal(state.data.songs[0].level,'Хочу')
+  base.data=book(5,'Учу')
+  await save(cloud,await cloud.read(),'Умею')
+  assert.equal(await exchange(),null)
+  assert.equal(base.data.songs[0].level,'Учу')
+  assert.equal(state.data.songs[0].level,'Умею')
+  state.files=[]
+  await assert.rejects(exchange(),/аккаунт/)
+  assert.equal(state.files.length,0)
 })

@@ -12,25 +12,25 @@ button:disabled{opacity:.55}p{margin:8px 0}#message{overflow-wrap:anywhere}#mode
 </style>
 <main>
 <small>МОЙ АККОРДНИК · P1</small>
-<h1>Проверка синхронизации</h1>
+<h1>Моя библиотека</h1>
 <p>Одна тестовая песня. Рабочая библиотека не подключена.</p>
-<section>
-<label>Google OAuth Client ID<input id="client" autocomplete="off" placeholder="…apps.googleusercontent.com"></label>
-<button id="login" class="primary">Войти через Google</button>
-<button id="local">Демо в двух вкладках</button>
-</section>
-<b id="mode">Выберите режим</b>
 <section id="panel" hidden>
-<button id="create" hidden>Создать тестовую библиотеку</button>
-<div id="song" hidden>
 <strong>Тест синхронизации</strong>
 <p id="version"></p>
 <label>Статус освоения<select id="level"><option>Хочу</option><option>Учу</option><option>Умею</option></select></label>
-<button class="primary" id="save">Сохранить и проверить</button>
-</div>
-<button id="load">Загрузить свежую версию</button>
-<button id="exit">Отключиться</button>
+<button id="save">Сохранить на устройстве</button>
+<button class="primary" id="sync">Синхронизировать</button>
+<b id="mode"></b>
 </section>
 <p id="message" role="status"></p>
+<section>
+<details id="cloud"><summary>Подключение Google Drive</summary>
+<p>На ПК и телефоне войдите в один и тот же аккаунт Google.</p>
+<button id="login">Войти и синхронизировать</button>
+<button id="exit" hidden>Завершить сеанс Google</button></details>
+<details style="margin-top:14px"><summary>Резервная копия</summary>
+<button id="export">Скачать сохранённый JSON</button>
+<label>Восстановить из тестового JSON<input type="file" id="file" accept=".json,application/json"></label>
+</details></section>
 </main>
 <script type="module" src="./ui.js"></script></html>

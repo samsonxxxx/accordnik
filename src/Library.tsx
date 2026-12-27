@@ -9,14 +9,14 @@ function save(key:string,value:string){
   try{localStorage.setItem('accordnik.'+key,value)}catch{}
 }
 
-export function useLibrary(book:Song[],index:number,choose:(i:number)=>void){
+export function useLibrary(book:Song[],index:number,choose:(i:number)=>void,editor?:{busy:boolean,change:(id:number,level:string)=>void}){
   const [q,search]=useState(''),[level,select]=useState(''),[stars,only]=useState(false)
   const [group,pick]=useState(-1),[tags,mark]=useState(new Map<string,number>())
   const [personal,change]=useState<Record<string,boolean>>(()=>{
     try{return JSON.parse(read('stars'))||{}}catch{return {}}
   })
   const base=useMemo(()=>catalogData(book),[book])
-  const rows=base.rows.map(r=>({...r,star:personal[r.token]??r.star}))
+  const rows=base.rows.map(r=>({...r,star:editor?r.star:personal[r.token]??r.star}))
   const groups=base.groups,allTags=[...new Set(rows.flatMap(r=>r.tags))]
   const [review,setReview]=useState('')
   const visible=selectRows({rows,groups},q,level,stars,group,tags).filter(r=>!review||r.review===review)
@@ -28,12 +28,16 @@ export function useLibrary(book:Song[],index:number,choose:(i:number)=>void){
     mark(next)
   }
   function star(r:typeof rows[number]){
+    if(editor)return <><select className="statusEdit" aria-label={'Статус · '+r.title} disabled={editor.busy}
+      value={r.level} onChange={e=>editor.change(r.id,e.target.value)}>
+      {['Хочу','Учу','Умею'].map(l=><option key={l}>{l}</option>)}
+    </select><span className="star" aria-label={r.star?'В избранном':'Вне избранного'}>{r.star?'★':'☆'}</span></>
     return <button className="star" aria-pressed={r.star} aria-label={'Избранное · '+r.title} onClick={()=>{
       const next={...personal,[r.token]:!r.star}
       change(next);save('stars',JSON.stringify(next))
     }}>{r.star?'★':'☆'}</button>
   }
-  const summary=(r:typeof rows[number])=>[r.level,r.review,...r.tags.map(t=>'#'+t)].filter(Boolean).join(' · ')
+  const summary=(r:typeof rows[number])=>[editor?null:r.level,r.review,...r.tags.map(t=>'#'+t)].filter(Boolean).join(' · ')
   const current=rows[index],at=visible.findIndex(r=>r.i===index)
   const queue=group>=0&&at>=0?visible:null
   const entry=current&&<div className="info">
