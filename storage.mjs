@@ -1,3 +1,4 @@
+import {reviewLabel} from './src/review.js'
 import {mkdirSync,readFileSync,readdirSync,renameSync,writeFileSync,rmSync,realpathSync,lstatSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
@@ -15,6 +16,7 @@ export function validate({songs,groups}){
   const ids=new Set()
   for(const s of songs){
     check(Number.isSafeInteger(s.id)&&s.id>=0&&!ids.has(s.id))
+    check(s.verified===undefined||typeof s.verified==='boolean')
     ids.add(s.id)
     check([s.title,s.artist,s.key,s.text].every(str)&&s.title.trim()&&s.text.trim())
     check(!/[\r\n]/.test(s.title+s.artist+s.key)&&!/^\s*\{new_song\}\s*$/im.test(s.text))
@@ -52,9 +54,12 @@ export function library(root){
     const data=input.restore===undefined?input:read(input.restore)
     if(input.restore!==undefined)check(input.restore>0)
     validate(data)
+    const previous=new Map(read(current).songs.map(s=>[s.id,s]))
     const revision=current+1, tmp=join(root,'.pending-'+randomUUID())
     mkdirSync(join(tmp,'songs'),{recursive:true})
     const songs=data.songs.map(({text,...s})=>{
+      const old=previous.get(s.id)
+      if(s.verified&&(reviewLabel(text,true)!=='ОК'||(input.restore===undefined&&old?.verified&&(text!==old.text||s.key!==old.key))))delete s.verified
       const header=['title','artist','key'].filter(k=>s[k]).map(k=>'{'+k+': '+s[k]+'}').join('\n')+'\n\n'
       writeFileSync(join(tmp,'songs',s.id+'.cho'),header+text,{flush:true})
       return {...s,header}

@@ -18,8 +18,9 @@ export function useLibrary(book:Song[],index:number,choose:(i:number)=>void){
   const base=useMemo(()=>catalogData(book),[book])
   const rows=base.rows.map(r=>({...r,star:personal[r.token]??r.star}))
   const groups=base.groups,allTags=[...new Set(rows.flatMap(r=>r.tags))]
-  const visible=selectRows({rows,groups},q,level,stars,group,tags)
-  function reset(){search('');select('');only(false);pick(-1);mark(new Map())}
+  const [review,setReview]=useState('')
+  const visible=selectRows({rows,groups},q,level,stars,group,tags).filter(r=>!review||r.review===review)
+  function reset(){setReview('');search('');select('');only(false);pick(-1);mark(new Map())}
   function cycle(t:string){
     const next=new Map(tags),v=tags.get(t)
     if(v===-1)next.delete(t)
@@ -32,7 +33,7 @@ export function useLibrary(book:Song[],index:number,choose:(i:number)=>void){
       change(next);save('stars',JSON.stringify(next))
     }}>{r.star?'★':'☆'}</button>
   }
-  const summary=(r:typeof rows[number])=>[r.level,...r.tags.map(t=>'#'+t)].filter(Boolean).join(' · ')
+  const summary=(r:typeof rows[number])=>[r.level,r.review,...r.tags.map(t=>'#'+t)].filter(Boolean).join(' · ')
   const current=rows[index],at=visible.findIndex(r=>r.i===index)
   const queue=group>=0&&at>=0?visible:null
   const entry=current&&<div className="info">
@@ -49,6 +50,10 @@ export function useLibrary(book:Song[],index:number,choose:(i:number)=>void){
       {['','Умею','Учу','Хочу'].map(l=><button key={l} aria-pressed={l===level} onClick={()=>select(level===l?'':l)}>{l||'Все'} {rows.filter(r=>!l||r.level===l).length}</button>)}
       <button aria-label="Только избранное" aria-pressed={stars} onClick={()=>only(!stars)}>★ {rows.filter(r=>r.star).length}</button>
     </div>
+    <select aria-label="Проверка" value={review} onChange={e=>setReview(e.target.value)}>
+      <option value="">Проверка · все</option>
+      {['ОК','Проверить','Без текста','Без аккордов'].map(v=><option key={v} value={v}>{v} · {rows.filter(r=>r.review===v).length}</option>)}
+    </select>
     <details open={!!(tags.size||group>=0)||undefined}>
       <summary>Подборки и теги</summary>
       {groups.length?<select value={group} aria-label="Подборка" onChange={e=>{reset();pick(+e.target.value)}}>
@@ -57,7 +62,7 @@ export function useLibrary(book:Song[],index:number,choose:(i:number)=>void){
       {allTags.length?<><div className="chips">{allTags.map(t=><button key={t} className={tags.get(t)===-1?'exclude':''} aria-pressed={tags.has(t)} onClick={()=>cycle(t)}>{tags.get(t)===-1?'− ':tags.has(t)?'+ ':'#'}{t}</button>)}</div>
       <small>Нажми один раз, чтобы включить тег, дважды — исключить, трижды — сбросить.</small></>:<small>Теги можно добавить в редакторе песни на ПК.</small>}
     </details>
-    {(q||level||stars||group>=0||tags.size>0)&&<div className="info"><small>Найдено {visible.length} из {rows.length}</small><button onClick={reset}>Сбросить</button></div>}
+    {(q||review||level||stars||group>=0||tags.size>0)&&<div className="info"><small>Найдено {visible.length} из {rows.length}</small><button onClick={reset}>Сбросить</button></div>}
     {!visible.length&&<p>Нет песен с такими условиями.</p>}
     {visible.map(r=><div key={r.i} className="track">
       <button className="entry" onClick={()=>choose(r.i)}>{r.title}<small>{[r.artist,meta(book[r.i],'key')].filter(Boolean).join(' · ')}</small>

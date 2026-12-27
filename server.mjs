@@ -49,7 +49,7 @@ const server=createServer(async(req,res)=>{
       }else return end(403)
       return end(200,JSON.stringify({...data,root,history:db.history().slice(0,limit)}))
     }
-    const file=path==='/'?'library.html':path==='/play'?'dist/index.html':
+    const file=path==='/review.js'?'src/review.js':path==='/'?'library.html':path==='/play'?'dist/index.html':
       /^\/assets\/[\w.-]+\.(js|css)$/.test(path)?'dist'+path:null
     if(!file||req.method!=='GET')return end(404)
     res.setHeader('Content-Type',types[file.split('.').pop()]+'; charset=utf-8')

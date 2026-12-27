@@ -4,7 +4,7 @@ import {pathToFileURL} from 'node:url'
 export function publicBook({songs,groups}){
 if(!songs.length)throw Error('Пустая библиотека')
 const catalog=JSON.stringify({
-  rows:songs.map(({id,level,tags,star})=>({id,level,tags,star})),
+  rows:songs.map(({id,level,tags,star,verified})=>({id,level,tags,star,...(verified?{verified:true}:{})})),
   groups:groups.map(({name,ids})=>({name,ids}))
 })
 if(/https?:|@/i.test(catalog))throw Error('Проверьте названия тегов и подборок перед публикацией')

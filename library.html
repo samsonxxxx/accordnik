@@ -129,6 +129,9 @@ body[data-folded] .topline{padding-left:146px;min-height:34px}
 .quickAdd .queryRow label{flex:1;min-width:0}
 #resetLookup{height:40px}
 #matches .item{background:var(--paper);padding:8px;border-radius:8px;margin:3px 0}
+td .reviewStatus{display:block;width:auto;min-width:0;margin-top:4px;font-size:12px;padding:2px 5px;color:var(--accent);background:var(--soft);border:0}
+#reviews{border-top:1px solid var(--line);padding-top:10px}
+#reviews b{font-size:13px}
 </style>
 <aside id="sideMenu"><strong>♫ Аккордник</strong><small>УПРАВЛЕНИЕ</small><nav id="nav" style="display:contents"></nav><div><a href="/play" target="_blank" rel="noopener">Режим игры ↗</a><p class="muted">Личная библиотека</p></div></aside>
 <main><div class="topline"><button id="menuSwitch" aria-controls="sideMenu" onclick="foldMenu(!document.body.hasAttribute('data-folded'))">☰ Меню</button><div class="cap" id="disk" role="status">Загрузка библиотеки…</div><button id="publishSiteButton" onclick="publishSite()">Обновить сайт…</button></div><div id="view"></div></main><div role="status" id="toast" hidden></div>
@@ -241,6 +244,7 @@ function msg(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(ti
 function options(arr,value){return arr.map(x=>'<option '+(x===value?'selected':'')+'>'+esc(x)+'</option>').join('')}
 function groupOptions(){return groups.map((g,j)=>'<option value="'+j+'">'+esc(g.name)+'</option>').join('')}
 function head(actions=''){return '<header><h1>'+pages[page]+'</h1><div class="flex">'+actions+'</div></header>'}
+let reviewFilter=''
 let sortField='',sortOrder=0
 const alphabet=new Intl.Collator('ru',{sensitivity:'base',numeric:true})
 function sortBy(field){
@@ -250,7 +254,7 @@ function sortBy(field){
 }
 function go(n,id){
 if(dirty&&!confirm('Перейти в другой раздел и потерять несохранённые изменения?'))return
-dirty=false;page=n;sortField="";sortOrder=0;choice.clear();tf.clear()
+dirty=false;page=n;reviewFilter='';sortField="";sortOrder=0;choice.clear();tf.clear()
 $('nav').innerHTML=pages.map((p,j)=>'<button class="'+(j===n?'active':'')+'" onclick="go('+j+')">'+p+'</button>').join('')
 if(n===1)draft=get(id)||{title:'',artist:'',key:'',tags:[],text:'',level:'Хочу',star:false}
 ;[library,editor,organize,settings][n]();window.scrollTo(0,0)
@@ -258,7 +262,7 @@ if(n===1)draft=get(id)||{title:'',artist:'',key:'',tags:[],text:'',level:'Хоч
 function library(){
 $('view').innerHTML=head('<button class="primary" onclick="go(1)">＋ Песня</button>')+`
 <div class="box"><div class="flex"><input type="search" id="query" class="grow" placeholder="Песня, исполнитель, текст…" oninput="rows()"><select id="group" aria-label="Фильтр по подборке" onchange="rows()"><option value="">Все подборки</option><option value="none">Без подборки</option>`+groupOptions()+`</select><button onclick="newGroup()">＋ Создать подборку</button></div>
-<div class="flex chips" id="chips"></div></div><div class="flex" style="margin:15px 0"><b class="grow" id="count"></b><button class="flat" onclick="go(0)">Сбросить</button></div>
+<div class="flex chips" id="chips"></div><div class="flex chips" id="reviews" aria-label="Проверка песен"></div></div><div class="flex" style="margin:15px 0"><b class="grow" id="count"></b><button class="flat" onclick="go(0)">Сбросить</button></div>
 <div class="box" id="bulk"><div class="flex"><b id="chosen"></b><select aria-label="Статус выбранных песен" onchange="if(this.value){for(const id of choice)get(id).level=this.value;this.value='';rows()}"><option value="">Статус…</option>`+options(states.slice(1))+`</select><button onclick="addTags()">Теги…</button><button class="primary" onclick="groupDialog('add')">Добавить в подборку…</button><button onclick="openExport(visible.filter(id=>choice.has(id)).map(get))">Экспорт…</button></div></div>
 <div class="box sheet"><table><thead><tr><th scope="col" data-field="chosen"><div class="checkSort"><input type="checkbox" id="all" aria-label="Выбрать все видимые песни" onchange="selectVisible(this.checked)"><button aria-label="Сортировать по отметке" onclick="sortBy('chosen')"><span>↕</span></button></div><select aria-label="Фильтр по отметке" id="filter-chosen" onchange="rows()"><option value="">Все</option><option value="yes">☑</option><option value="no">☐</option></select></th><th scope="col" data-field="title"><button onclick="sortBy('title')" title="По возрастанию, по убыванию, исходный порядок">Песня <span aria-hidden="true">↕</span></button><input type="search" id="filter-title" oninput="rows()" aria-label="Фильтр · Песня" placeholder="По названию"></th><th scope="col" data-field="artist"><button onclick="sortBy('artist')" title="По возрастанию, по убыванию, исходный порядок">Исполнитель <span aria-hidden="true">↕</span></button><input type="search" id="filter-artist" oninput="rows()" aria-label="Фильтр · Исполнитель" placeholder="По исполнителю"></th>
 <th scope="col" data-field="level"><button onclick="sortBy('level')">Статус <span>↕</span></button><select id="filter-level" aria-label="Фильтр по статусу" onchange="rows()"><option value="">Любой</option><option>Умею</option><option>Учу</option><option>Хочу</option></select></th>
@@ -295,8 +299,17 @@ const tagObserver=new ResizeObserver(([entry])=>{
  tagWidth=entry.contentRect.width
  document.querySelectorAll('.tagList').forEach(fitTags)
 })
-function chordOnly(s){
- return !/[а-яёa-z]/i.test(s.text.replace(/\{.*?\}|\[.*?\]|^#.*$/gm,''))
+function chordOnly(s){return reviewLabel(s.text)==='Без текста'}
+function toggleVerified(id,value){
+ const s=get(id)
+ if(value==='ОК'&&reviewLabel(s.text)==='Проверить')s.verified=true
+ else delete s.verified
+ rows()
+}
+function reviewControl(s){
+ const label=reviewLabel(s.text,s.verified)
+ if(label.startsWith('Без'))return label==='Без текста'?'':'<small>'+label+'</small>'
+ return '<select class="reviewStatus" aria-label="Проверка · '+esc(s.title)+'" title="ОК — слова и аккорды сверены" onchange="toggleVerified('+s.id+',this.value)">'+options(['Проверить','ОК'],label)+'</select>'
 }
 function referenceLink(s){
  if(!chordOnly(s))return ''
@@ -330,6 +343,14 @@ visible=(g?g.ids:songs.map(s=>s.id)).filter(id=>{
   &&[...tf].every(([t,n])=>!n||get(id).tags.includes(t)===(n===1))
   &&[s.title,s.artist,s.text.replace(/\[.*?\]/g,''),s.tags].join(' ').toLowerCase().includes(q)
 })
+const labels=['ОК','Проверить','Без текста','Без аккордов']
+const ratings=new Map(visible.map(id=>[id,reviewLabel(get(id).text,get(id).verified)]))
+$('reviews').innerHTML='<b>Проверка</b>'+labels.map((v,i)=>{
+ const count=visible.filter(id=>ratings.get(id)===v).length
+ return v==='ОК'||count||reviewFilter===v?'<button class="'+(reviewFilter===v?'yes':'')+'" aria-pressed="'+(reviewFilter===v)+'" data-review="'+esc(v)+'">'+v+' · '+count+'</button>':''
+}).join('')+'<small>ОК — слова и аккорды сверены</small>'
+$('reviews').onclick=e=>{const v=e.target.dataset.review;if(v){reviewFilter=reviewFilter===v?'':v;rows()}}
+if(reviewFilter)visible=visible.filter(id=>ratings.get(id)===reviewFilter)
 choice=new Set(visible.filter(id=>choice.has(id)))
 visible=visible.filter(id=>flag(fields.chosen,choice.has(id)))
 if(sortField)visible.sort((a,b)=>{
@@ -337,7 +358,7 @@ if(sortField)visible.sort((a,b)=>{
  return sortOrder*(typeof x==='boolean'?Number(y)-Number(x):alphabet.compare(x,y))
 })
 const selected=visible.filter(id=>choice.has(id))
-$('body').innerHTML=visible.map(id=>{let s=get(id);return `<tr><td><input type="checkbox" aria-label="Выбрать песню" ${choice.has(id)?'checked':''} onchange="toggle(${id})"></td><td><button class="flat" onclick="go(1,${id})">${esc(s.title)}</button>${referenceLink(s)}${membership(id)}</td><td>${esc(s.artist)}</td><td><select aria-label="Статус · ${esc(s.title)}" onchange="get(${id}).level=this.value;rows()">${options(states.slice(1),s.level)}</select></td><td><div class="tagList">${s.tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')}</div></td><td><a href="/play?id=${id}" title="Играть · разных аккордов: ${entries.get(id).play}" aria-label="Играть">▶ <small>${entries.get(id).play}</small></a></td><td><button aria-label="Избранное" class="flat fav" onclick="get(${id}).star=!get(${id}).star;rows()">${s.star?'★':'☆'}</button></td></tr>`}).join('')||'<tr><td colspan="7">Нет песен для показа. Нажмите «＋ Песня», чтобы добавить первую, или сбросьте фильтры.</td></tr>'
+$('body').innerHTML=visible.map(id=>{let s=get(id);return `<tr><td><input type="checkbox" aria-label="Выбрать песню" ${choice.has(id)?'checked':''} onchange="toggle(${id})"></td><td><button class="flat" onclick="go(1,${id})">${esc(s.title)}</button>${referenceLink(s)}${reviewControl(s)}${membership(id)}</td><td>${esc(s.artist)}</td><td><select aria-label="Статус · ${esc(s.title)}" onchange="get(${id}).level=this.value;rows()">${options(states.slice(1),s.level)}</select></td><td><div class="tagList">${s.tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')}</div></td><td><a href="/play?id=${id}" title="Играть · разных аккордов: ${entries.get(id).play}" aria-label="Играть">▶ <small>${entries.get(id).play}</small></a></td><td><button aria-label="Избранное" class="flat fav" onclick="get(${id}).star=!get(${id}).star;rows()">${s.star?'★':'☆'}</button></td></tr>`}).join('')||'<tr><td colspan="7">Нет песен для показа. Нажмите «＋ Песня», чтобы добавить первую, или сбросьте фильтры.</td></tr>'
 $('count').textContent='Песни · '+visible.length+' из '+songs.length
 for(const control of $('bulk').querySelectorAll('button,select'))control.disabled=!selected.length
 $('chosen').textContent='Выбрано '+selected.length;$('all').checked=!!visible.length&&selected.length===visible.length
@@ -563,6 +584,8 @@ if(duplicate&&confirmedId!==duplicate.id){
  warning.append(proceed);$('tools').after(warning);warning.scrollIntoView({block:'center'})
  return
 }
+const original=get(s.id)
+if(original&&(s.text!==original.text||s.key!==original.key))delete s.verified
 if(s.id==null){s.id=nextId++;songs.push(s)}else songs[songs.findIndex(x=>x.id===s.id)]=s
 groups.forEach((g,j)=>{if($('g'+j).checked){if(!g.ids.includes(s.id))g.ids.push(s.id)}else g.ids=g.ids.filter(id=>id!==s.id)})
 dirty=false;go(0)}
@@ -759,5 +782,6 @@ function restoreVersion(){
 }
 window.addEventListener('beforeunload',e=>{if(dirty||busy||sending||last&&last!==state()){e.preventDefault();e.returnValue=true}})
 for(const name of ['click','change','submit'])document.addEventListener(name,()=>{if(last&&last!==state())persist()})
-request().then(data=>{adopt(data);go(0)}).catch(e=>status('Не удалось открыть библиотеку · '+e.message))
+let reviewLabel
+Promise.all([request(),import('/review.js')]).then(([data,helpers])=>{reviewLabel=helpers.reviewLabel;adopt(data);const edit=new URLSearchParams(location.search).get('edit');if(edit&&get(+edit))go(1,+edit);else go(0)}).catch(e=>status('Не удалось открыть библиотеку · '+e.message))
 </script></html>

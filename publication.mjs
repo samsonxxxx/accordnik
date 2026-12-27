@@ -28,7 +28,7 @@ export function changes(before,after){
     const name=[row.artist,row.title].filter(Boolean).join(' — ')
     if(!old){list.push('Добавлена · '+name);continue}
     const fields=[]
-    for(const [k,label] of Object.entries({title:'название',artist:'исполнитель',key:'тональность',lines:'текст или аккорды',level:'статус',tags:'теги',star:row.star?'добавлена в избранное':'убрана из избранного'}))
+    for(const [k,label] of Object.entries({title:'название',artist:'исполнитель',key:'тональность',lines:'текст или аккорды',level:'статус',review:'проверка',tags:'теги',star:row.star?'добавлена в избранное':'убрана из избранного'}))
       if(JSON.stringify(old[k])!==JSON.stringify(row[k]))fields.push(label)
     if(fields.length)list.push(name+' · '+fields.join(', '))
   }
